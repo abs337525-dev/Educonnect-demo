@@ -137,6 +137,12 @@ The proposed membership guard migration is staged but not applied. Run these tes
 
 The logo upload UI and per-institute primary colour are staged in the draft PR. The dedicated public logo bucket and owner/admin-only write policies are proposed in migration `0005_institute_logo_storage.sql`; this migration has not been applied to the connected project.
 
+- [ ] Verify logo storage accepts only the exact object path `<institute-uuid>/logo.(png|jpg|webp)`; nested folders and extra path segments must be rejected.
+- [ ] Verify the storage bucket enforces the 2 MiB limit and allowed MIME types independently of browser-side validation.
+- [ ] Verify a signed-in teacher and a member of another institute cannot overwrite, move, or delete the logo object.
+- [ ] Verify the portal branding RPC returns the `brand_color` field and a safe default is used when no valid six-digit hex colour is stored.
+
+
 
 ### Student and parent portal institute branding
 
