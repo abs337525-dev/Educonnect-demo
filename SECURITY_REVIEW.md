@@ -149,3 +149,8 @@ The repaired staged migrations 0003–0006 all passed PostgreSQL grammar parsing
 ## Additional storage-policy source correction — 17 December 2026
 
 A closer review of the staged logo-storage policy found the filename regular expression was over-escaped: it could match a literal backslash instead of the intended dot in `logo.png`, `logo.jpg`, or `logo.webp`. The draft migration now uses the exact regex `^logo\\.(png|jpg|webp)$` in all four policies, and CI checks for four exact occurrences. This is a source-level correction only; the storage migration remains unapplied and requires disposable-project upload/overwrite/delete tests.
+
+
+### Membership policy scope refinement — 17 December 2026
+
+A second static review tightened the staged membership guard: the UPDATE and DELETE `USING` predicates now allow admins to manage teacher rows only; existing admin rows can be modified or deleted only by an owner. The previous draft already blocked owner-row modification and restricted admin promotion, but its broader row predicate would have allowed an admin to demote/delete another admin. This correction remains staged and requires disposable-project owner/admin API tests before production use.
