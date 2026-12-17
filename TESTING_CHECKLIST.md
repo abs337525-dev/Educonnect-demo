@@ -258,5 +258,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 
 - [x] Course prices are explicitly labelled as display-only until checkout is integrated.
 - [x] Course page warns that online checkout, verified payment webhooks and automatic paid-course access are not connected.
-- [x] Course dashboard uses “Active access grants” rather than implying that every grant is a verified payment.
+- [x] Course dashboard uses “Learners with active access” for the count of unique user accounts with a current, non-revoked grant; this is not a verified-payment count.
 - [ ] Before enabling sales: implement provider checkout on a server-side trusted endpoint, verify signed payment webhooks, make fulfillment idempotent, and test refunds/charge failures before granting access.
+
+
+### Latest PR-head validation — 17 December 2026
+
+- [x] Latest PR-head commit `413897863ecc1d714c7ff3f9de91d446d9e01974` passed GitHub Actions run [#46](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50085337896).
+- [x] Run #46 passed inline JavaScript syntax, extracted `safeInstituteLogo()` behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level guardrails.
+- [ ] Continue to treat database execution, authenticated role/tenant-isolation checks, real logo upload, and browser end-to-end testing as outstanding; run #46 does not cover those behaviors.
