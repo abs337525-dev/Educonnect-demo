@@ -99,3 +99,12 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Verify course, lesson, order, grant, and progress records cannot cross institute boundaries.
 - [ ] Test two institute memberships on one account; current UI is expected to show the documented workspace-selection limitation until a selector is implemented.
 
+### Multi-institute workspace selector
+
+- [ ] Sign in with an account that has exactly one institute membership; the selector should remain hidden.
+- [ ] Sign in with an account that has two or more institute memberships; a workspace selector should appear in the header.
+- [ ] Switch between institutes; verify the header, logo, role label, share link, dashboard counts, and all loaded records change to the selected institute.
+- [ ] Open the app with `?institute=<slug>`; verify it selects only a workspace to which the signed-in user already belongs.
+- [ ] Change the URL to another institute's slug; verify the app falls back to the user's first authorized membership and does not grant access.
+- [ ] Confirm a user with no staff membership still sees only the Student / Parent portal.
+
