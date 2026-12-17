@@ -22,7 +22,7 @@ The app has a live Supabase connection in its current code. The earlier descript
 - Student/parent/guardian portal invitations and linked-student dashboard
 - Learner course progress
 
-All current public base tables have Row Level Security enabled. The portal invitation flow uses two SECURITY DEFINER RPC functions. The functions check the signed-in user and authorization conditions, but Supabase Security Advisor currently reports two warnings because authenticated users can execute them, plus a separate warning because leaked-password protection is disabled. Review the RPCs and enable leaked-password protection in Supabase Auth before production use.
+All current public base tables have Row Level Security enabled. The portal invitation flow uses two SECURITY DEFINER RPC functions. The functions check the signed-in user and authorization conditions. Security Advisor reports the two SECURITY DEFINER RPCs because authenticated users can execute them; this grant is required by the current invitation workflow and should not be removed without replacing that workflow. A separate warning reports leaked-password protection disabled. The available setting may depend on the Supabase plan; do not assume it is available on the current Free plan or upgrade solely for this setting. Use strong passwords and keep the warning documented until the setting is available and can be enabled.
 
 ## Student / parent / guardian invitation flow
 
@@ -51,7 +51,7 @@ This installs the PWA. It does not publish an APK or a Play Store listing.
 - Cross-institute tenant-isolation tests using separate real test accounts
 - Production security review and operational monitoring
 
-The GitHub Pages workflow and static JavaScript syntax check have passed, but these are not substitutes for the tests above. Use fictional data only until testing and review are complete.
+The GitHub Actions workflow performs static JavaScript checks, logo-helper assertions, SQL grammar parsing and source-level guardrails. It does not execute migrations, authenticate users, prove RLS behavior or run browser tests. Use fictional data only until testing and review are complete.
 
 ## Fresh-project / migration warning
 
@@ -76,3 +76,18 @@ If Supabase reports `Email rate limit exceeded`, stop repeated sign-up/resend at
 
 Never share confirmation links, passwords, invitation tokens, or secret/service-role keys. Keep using fictional test records until the authentication and portal flows have been tested end-to-end.
 
+
+
+## Safe migration rollout gate
+
+The current live database is already in use by the deployed demo. Migrations 0003–0006 are staged in the open draft pull request and have **not** been applied to the live project.
+
+Before any production migration:
+1. Create or obtain a separate disposable Supabase project with no real student or guardian data.
+2. Prepare and verify a complete schema bootstrap for that project; migration 0001 alone is not a complete current-schema export.
+3. Apply the staged migrations in order (0003, 0004, 0005, 0006) only after the base schema is confirmed.
+4. Test owner, admin and teacher membership changes; cross-institute foreign-key rejection; logo upload/replace/delete; and student/parent/guardian portal branding with separate fictional accounts.
+5. Test sign-in, invitations, course file access and signed URL expiry in a real browser on Android and desktop.
+6. Record the test evidence and review the rollback plan before separately approving any live change.
+
+Do not apply these migrations to the current production project as a substitute for a disposable test. Keep real student, parent, fee and assessment data out of the test environment.
