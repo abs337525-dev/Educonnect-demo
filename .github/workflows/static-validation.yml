@@ -92,6 +92,8 @@ jobs:
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
           if "function esc(v)" not in frontend:
               raise SystemExit("Frontend HTML escaping helper is missing.")
+          if "function safeInstituteLogo(v)" not in frontend or "const instituteLogo=safeInstituteLogo(inst.logo_url)" not in frontend or "portalLogo=safeInstituteLogo(brand?.logo_url)" not in frontend:
+              raise SystemExit("Institute logos must be restricted to the trusted project storage bucket in workspace and portal views.")
           if "memberships.find(m=>m.institute_id===requested||m.institutes.slug===requested)" not in frontend:
               raise SystemExit("Workspace deep-link must match slugs only within the authenticated membership list.")
 
