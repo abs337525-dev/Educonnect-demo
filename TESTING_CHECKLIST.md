@@ -216,3 +216,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Confirm the live app remains unchanged until this draft PR is reviewed, approved, merged, and deployed.
 
 **Scope note:** The routing fix is committed only to draft PR #2. The successful workflow checks JavaScript syntax, PostgreSQL grammar, and static guardrails; it does not run a browser or authenticate test users.
+
+### Workspace deep-link selection fix — 17 December 2026
+
+- [x] Fixed the workspace deep-link lookup so `?institute=<slug>` matches the signed-in user's authorized membership by institute slug; UUID membership IDs remain accepted for compatibility.
+- [x] Confirmed the change is limited to selecting among memberships already returned for the authenticated user. The URL parameter does not grant membership or bypass database RLS.
+- [ ] Re-run the PR-head static workflow for commit `bc6349edbad1e22ee57e8fb55d91d5cf197db941` and confirm JavaScript syntax validation passes.
+- [ ] Browser-test two memberships on one account: open each institute slug directly, switch using the selector, refresh, and confirm the correct name/logo/colour/data remain selected.
+
+**Scope:** This fix is staged in draft PR #2 only. It is not deployed to GitHub Pages and has not been browser-tested.
