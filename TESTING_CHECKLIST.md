@@ -121,3 +121,18 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Confirm existing single-column foreign keys and application queries continue to work.
 - [ ] Check migration duration, locks, and rollback behavior before considering production application.
 
+
+
+### Institute white-label branding
+
+- [ ] Apply `0005_institute_logo_storage.sql` on a disposable Supabase project first.
+- [ ] As an institute owner/admin, upload a PNG, JPG, and WebP logo under 2 MB; verify the image appears in the workspace header.
+- [ ] Verify invalid MIME types and files over 2 MB are rejected before upload.
+- [ ] Verify a teacher cannot upload, replace, or delete institute logos.
+- [ ] Verify an owner/admin from Institute A cannot upload into Institute B's UUID folder.
+- [ ] Set a brand colour and verify only the active institute workspace adopts it.
+- [ ] Switch between two institute memberships and verify each workspace restores its own logo and colour.
+- [ ] Verify public logo URLs display without exposing private course content.
+- [ ] Confirm branding updates do not alter student, parent, or guardian data permissions.
+
+The logo upload UI and per-institute primary colour are staged in the draft PR. The dedicated public logo bucket and owner/admin-only write policies are proposed in migration `0005_institute_logo_storage.sql`; this migration has not been applied to the connected project.
