@@ -122,6 +122,37 @@ jobs:
           portal = Path("0006_student_portal_branding_rpc.sql").read_text()
           frontend = Path("index.html").read_text()
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
+          import re
+          policy_blocks = {}
+          for action in ("insert", "update", "delete"):
+              match = re.search(
+                  rf'create policy "owners admins {action} memberships".*?;',
+                  membership,
+                  flags=re.IGNORECASE | re.DOTALL,
+              )
+              if not match:
+                  raise SystemExit(f"Missing membership {action.upper()} policy.")
+              policy_blocks[action] = re.sub(r"\\s+", " ", match.group(0).lower())
+
+          insert_policy = policy_blocks["insert"]
+          if "role = 'teacher'" not in insert_policy or "role in ('owner','admin')" not in insert_policy:
+              raise SystemExit("INSERT must allow teacher assignments and reserve elevated roles for owners.")
+          if insert_policy.count("private.has_institute_role(institute_id, array['owner'])") != 1:
+              raise SystemExit("INSERT elevated-role branch must require an owner.")
+
+          update_policy = policy_blocks["update"]
+          if "using" not in update_policy or "with check" not in update_policy:
+              raise SystemExit("UPDATE must constrain both existing and resulting membership rows.")
+          if update_policy.count("role = 'admin'") != 1 or update_policy.count("private.has_institute_role(institute_id, array['owner'])") != 2:
+              raise SystemExit("UPDATE must allow admin-row changes only by owners.")
+          if "role = 'owner'" in update_policy:
+              raise SystemExit("UPDATE must not permit changing existing owner rows.")
+
+          delete_policy = policy_blocks["delete"]
+          if "role = 'teacher'" not in delete_policy or "role = 'admin'" not in delete_policy or "role = 'owner'" in delete_policy:
+              raise SystemExit("DELETE must exclude owner rows and restrict admin-row deletion.")
+          if delete_policy.count("private.has_institute_role(institute_id, array['owner'])") != 1:
+              raise SystemExit("DELETE of admin rows must require an owner.")
           if "function esc(v)" not in frontend:
               raise SystemExit("Frontend HTML escaping helper is missing.")
           course_file_guardrails = {
