@@ -236,3 +236,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Added a GitHub Actions regression guard requiring the trusted-logo helper in both rendering paths.
 - [ ] Confirm the new regression guard passes on the latest PR head.
 - [ ] Browser-test existing institute logos, missing logos, malformed URLs, and valid uploaded PNG/JPG/WebP logos. This source-level check does not replace browser testing or storage-policy tests.
+
+
+### Logo URL allowlist behavior tests — 17 December 2026
+
+- [x] Logo URL validation now compares normalized HTTPS origins, rejects embedded URL credentials, and restricts the path to this project's institute logo bucket.
+- [x] CI extracts the actual `safeInstituteLogo()` implementation from `index.html` and runs Node assertions for a valid cached PNG URL and rejected external-host, HTTP, credentialed, wrong-bucket, malformed-folder, unsupported-extension, and invalid-URL inputs.
+- [ ] Confirm the latest GitHub Actions run passes both syntax and behavior tests.
+- [ ] Browser-test real logo upload and display after migration 0005 is applied to a disposable test project; migration remains staged only.
