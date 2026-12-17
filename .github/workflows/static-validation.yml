@@ -68,6 +68,7 @@ jobs:
           membership = Path("0003_membership_role_escalation_guard.sql").read_text()
           storage = Path("0005_institute_logo_storage.sql").read_text()
           portal = Path("0006_student_portal_branding_rpc.sql").read_text()
+          frontend = Path("index.html").read_text()
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
 
           required = {
@@ -77,7 +78,14 @@ jobs:
               "logo storage single-folder restriction": "cardinality(storage.foldername(name)) = 1",
               "portal RPC hardened search path": "set search_path = ''",
               "portal RPC authenticated-only grant": "to authenticated",
+              "portal RPC revokes anon": "from anon",
+              "portal RPC checks signed-in link": "l.user_id = auth.uid()",
+              "logo write policies require owner/admin": "array['owner', 'admin']",
+              "logo filename allowlist": "logo\\.(png|jpg|webp)",
+              "logo public read is scoped to bucket": "bucket_id = 'institute-logos'",
               "composite foreign keys validated": "validate constraint",
+              "optional order reference preserves institute id": "on delete set null (order_id)",
+              "frontend uses portal brand_color field": "brand.brand_color",
           }
           sources = {
               "admin teacher-only membership assignment": membership,
@@ -86,7 +94,14 @@ jobs:
               "logo storage single-folder restriction": storage,
               "portal RPC hardened search path": portal,
               "portal RPC authenticated-only grant": portal,
+              "portal RPC revokes anon": portal,
+              "portal RPC checks signed-in link": portal,
+              "logo write policies require owner/admin": storage,
+              "logo filename allowlist": storage,
+              "logo public read is scoped to bucket": storage,
               "composite foreign keys validated": fk,
+              "optional order reference preserves institute id": fk,
+              "frontend uses portal brand_color field": frontend,
           }
           missing = [label for label, token in required.items()
                      if token.lower() not in sources[label].lower()]
