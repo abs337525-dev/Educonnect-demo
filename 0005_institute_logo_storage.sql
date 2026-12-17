@@ -1,5 +1,7 @@
 -- Public institute logos with institute-scoped owner/admin write access.
 -- Object path format: <institute-uuid>/logo.(png|jpg|webp)
+-- Public read is intentional: institute logos are public branding assets.
+-- Writes are limited to an institute owner/admin and the exact one-folder path.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -29,10 +31,13 @@ to authenticated
 with check (
   bucket_id = 'institute-logos'
   and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
+  and (storage.filename(name)) ~* '^logo\\.(png|jpg|webp)$'
   and private.has_institute_role(
-    (case when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},
+    case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then ((storage.foldername(name))[1])::uuid
+      else null
+    end,
     array['owner', 'admin']
   )
 );
@@ -45,20 +50,26 @@ to authenticated
 using (
   bucket_id = 'institute-logos'
   and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
+  and (storage.filename(name)) ~* '^logo\\.(png|jpg|webp)$'
   and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
+    case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then ((storage.foldername(name))[1])::uuid
+      else null
+    end,
     array['owner', 'admin']
   )
 )
 with check (
   bucket_id = 'institute-logos'
   and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
+  and (storage.filename(name)) ~* '^logo\\.(png|jpg|webp)$'
   and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
+    case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then ((storage.foldername(name))[1])::uuid
+      else null
+    end,
     array['owner', 'admin']
   )
 );
@@ -71,110 +82,13 @@ to authenticated
 using (
   bucket_id = 'institute-logos'
   and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
+  and (storage.filename(name)) ~* '^logo\\.(png|jpg|webp)$'
   and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
-    array['owner', 'admin']
-  )
-);
- then ((storage.foldername(name))[1])::uuid else null end),
-    array['owner', 'admin']
-  )
-);
-
-drop policy if exists "institute owners update institute logos" on storage.objects;
-create policy "institute owners update institute logos"
-on storage.objects
-for update
-to authenticated
-using (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    (case when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},
-    array['owner', 'admin']
-  )
-)
-with check (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
-    array['owner', 'admin']
-  )
-);
-
-drop policy if exists "institute owners delete institute logos" on storage.objects;
-create policy "institute owners delete institute logos"
-on storage.objects
-for delete
-to authenticated
-using (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
-    array['owner', 'admin']
-  )
-);
- then ((storage.foldername(name))[1])::uuid else null end),
-    array['owner', 'admin']
-  )
-)
-with check (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    (case when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},
-    array['owner', 'admin']
-  )
-);
-
-drop policy if exists "institute owners delete institute logos" on storage.objects;
-create policy "institute owners delete institute logos"
-on storage.objects
-for delete
-to authenticated
-using (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    ((storage.foldername(name))[1])::uuid,
-    array['owner', 'admin']
-  )
-);
- then ((storage.foldername(name))[1])::uuid else null end),
-    array['owner', 'admin']
-  )
-);
-
-drop policy if exists "institute owners delete institute logos" on storage.objects;
-create policy "institute owners delete institute logos"
-on storage.objects
-for delete
-to authenticated
-using (
-  bucket_id = 'institute-logos'
-  and cardinality(storage.foldername(name)) = 1
-  and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
-  and private.has_institute_role(
-    (case when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},
-    array['owner', 'admin']
-  )
-);
- then ((storage.foldername(name))[1])::uuid else null end),
+    case
+      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then ((storage.foldername(name))[1])::uuid
+      else null
+    end,
     array['owner', 'admin']
   )
 );
