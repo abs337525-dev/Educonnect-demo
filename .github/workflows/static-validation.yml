@@ -102,7 +102,7 @@ jobs:
               "portal RPC revokes anon": "from anon",
               "portal RPC checks signed-in link": "l.user_id = auth.uid()",
               "logo write policies require owner/admin": "array['owner', 'admin']",
-              "logo filename allowlist": "(png|jpg|webp)",
+              "logo filename allowlist": r"^logo\.(png|jpg|webp)$",
               "logo public read is scoped to bucket": "bucket_id = 'institute-logos'",
               "composite foreign keys validated": "validate constraint",
               "optional order reference preserves institute id": "on delete set null (order_id)",
@@ -125,6 +125,8 @@ jobs:
               "optional order reference preserves institute id": fk,
               "frontend uses portal brand_color field": frontend,
           }
+          if storage.count(r"^logo\.(png|jpg|webp)$") != 4:
+              raise SystemExit("Each logo policy must match the exact logo filename pattern.")
           if storage.lower().count("create policy") != 4:
               raise SystemExit("Expected exactly four logo storage policies.")
           if storage.lower().count("else null") != 4:
