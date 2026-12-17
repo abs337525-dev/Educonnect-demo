@@ -365,3 +365,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] All configured static-validation steps passed: inline JavaScript syntax, extracted trusted institute-logo URL behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
 - [ ] Run #63 does not execute migrations against PostgreSQL, authenticate owner/admin/student/parent/guardian accounts, test cross-institute isolation, or run Android/browser end-to-end tests.
 - [ ] PR #2 remains draft and unmerged; migrations 0003–0006 remain unapplied to the connected production database. Continue to use fictional demo data only until the runtime release gates are completed.
+
+
+### Follow-up verification — latest documentation commit — 17 December 2026
+
+- [x] Documentation commit `f388900e8f6568853cef579bc9e104c92c885f92` passed GitHub Actions run [#64](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50090863108).
+- [x] The `static-validation` job completed every configured step successfully: inline JavaScript syntax, trusted institute-logo URL allowlist behavior assertions, PostgreSQL grammar parsing for staged migrations 0003–0006, and configured source-level security guardrails.
+- [ ] This is static validation only. It does not apply migrations, execute RLS policies as authenticated roles, test cross-institute data isolation, or launch Android/browser end-to-end tests.
+- [ ] PR #2 is still open, draft, and unmerged. The connected production database still has the known membership role-escalation policy risk until migration 0003 is safely tested and deliberately applied.
+- [ ] No disposable Supabase project/branch is available in the current workflow. Do not run staged migrations against production as a substitute for a test environment.
