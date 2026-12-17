@@ -1,0 +1,96 @@
+name: EduConnect static validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = []
+                  self.capture = False
+                  self.external = False
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.capture = True
+                      self.external = bool(attrs.get("src"))
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.capture and not self.external:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      if not self.external:
+                          self.inline.append("".join(self.current))
+                      self.capture = False
+                      self.external = False
+                      self.current = []
+
+          parser = ScriptExtractor()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          scripts = [s for s in parser.inline if s.strip()]
+          if not scripts:
+              raise SystemExit("No inline JavaScript found in index.html")
+          Path("/tmp/educonnect-inline.js").write_text(
+              "\\n;\\n".join(scripts), encoding="utf-8"
+          )
+          print(f"Extracted {len(scripts)} inline script block(s).")
+          PY
+          node --check /tmp/educonnect-inline.js
+
+      - name: Check security migration guardrails
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          membership = Path("0003_membership_role_escalation_guard.sql").read_text()
+          storage = Path("0005_institute_logo_storage.sql").read_text()
+          portal = Path("0006_student_portal_branding_rpc.sql").read_text()
+          fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
+
+          required = {
+              "admin teacher-only membership assignment": "role = 'teacher'",
+              "owner-only elevated membership assignment": "role in ('owner','admin')",
+              "logo bucket size limit": "2097152",
+              "logo storage single-folder restriction": "cardinality(storage.foldername(name)) = 1",
+              "portal RPC hardened search path": "set search_path = ''",
+              "portal RPC authenticated-only grant": "to authenticated",
+              "composite foreign keys validated": "validate constraint",
+          }
+          sources = {
+              "admin teacher-only membership assignment": membership,
+              "owner-only elevated membership assignment": membership,
+              "logo bucket size limit": storage,
+              "logo storage single-folder restriction": storage,
+              "portal RPC hardened search path": portal,
+              "portal RPC authenticated-only grant": portal,
+              "composite foreign keys validated": fk,
+          }
+          missing = [label for label, token in required.items()
+                     if token.lower() not in sources[label].lower()]
+          if missing:
+              raise SystemExit("Missing security guardrails: " + ", ".join(missing))
+          print("Required static security guardrails are present.")
+          PY
