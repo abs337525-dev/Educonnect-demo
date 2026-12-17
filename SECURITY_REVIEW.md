@@ -113,3 +113,8 @@ A new proposed migration, `0005_institute_logo_storage.sql`, creates a public-re
 The GitHub Actions static-validation workflow was expanded to check for the staged logo storage bucket restrictions, exact logo filename allowlist, owner/admin-only storage writes, portal branding RPC authenticated-link check, anon execution revocation, portal brand-colour frontend field, composite-FK validation statements, and preservation of the nullable order-link delete behavior. The inline JavaScript syntax check also ran.
 
 Latest run: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50063443302 — completed successfully. These are source-level string/structure guardrails only; they do not execute SQL or replace authenticated API, storage, or browser tests.
+
+
+## Additional storage-policy hardening — 17 December 2026
+
+Static review found that the logo storage policies validated the UUID folder segment with a regex and also cast that segment to UUID in the same boolean expression. SQL boolean evaluation order is not guaranteed, so a malformed folder string could cause a cast error even though the regex predicate is present. The staged migration now uses a guarded CASE expression for the UUID cast in all three write policies, returning NULL for a malformed folder segment. A workflow guardrail checks that the CASE guard remains present. This avoids relying on predicate evaluation order; it does not change live storage policies because migration 0005 remains unapplied.
