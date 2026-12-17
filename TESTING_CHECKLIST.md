@@ -244,3 +244,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] CI extracts the actual `safeInstituteLogo()` implementation from `index.html` and runs Node assertions for a valid cached PNG URL and rejected external-host, HTTP, credentialed, wrong-bucket, malformed-folder, unsupported-extension, and invalid-URL inputs.
 - [ ] Confirm the latest GitHub Actions run passes both syntax and behavior tests.
 - [ ] Browser-test real logo upload and display after migration 0005 is applied to a disposable test project; migration remains staged only.
+
+
+### Final institute branding input validation — 17 December 2026
+
+- [x] Tightened the logo path allowlist to require a structurally valid UUID (including version and variant positions), not merely 36 hexadecimal/hyphen characters.
+- [x] Added a regression case for a 36-character malformed UUID-like folder name.
+- [x] Branding form now rejects an institute name that is empty after trimming whitespace.
+- [ ] Verify the updated CI run passes before considering this patch validated.
