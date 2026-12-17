@@ -67,10 +67,10 @@ jobs:
           from pathlib import Path
 
           frontend = Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r"function safeInstituteLogo\\(v\\)\\{try\\{.*?\\}catch\\{return ''\\}\\}", frontend)
+          match = re.search(r"function safeInstituteLogo\(v\)\{try\{.*?\}catch\{return ''\}\}", frontend)
           if not match:
               raise SystemExit("Could not extract safeInstituteLogo() for behavior tests.")
-          source = "const SUPABASE_URL='https://thubidaozrfnsgzftyiu.supabase.co';\\n" + match.group(0)
+          source = "const SUPABASE_URL='https://thubidaozrfnsgzftyiu.supabase.co';\n" + match.group(0)
           source += r"""
           const assert = require('node:assert/strict');
           const id = '123e4567-e89b-12d3-a456-426614174000';
