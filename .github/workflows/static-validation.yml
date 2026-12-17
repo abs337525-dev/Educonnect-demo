@@ -82,6 +82,7 @@ jobs:
             'https://user:pass@thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png',
             'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/other-bucket/' + id + '/logo.png',
             'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/not-a-uuid/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/------------------------------------/logo.png',
             'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.svg',
             'not a URL'
           ]) assert.equal(safeInstituteLogo(bad), '', 'Rejected unsafe logo URL: ' + bad);
