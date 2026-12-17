@@ -127,6 +127,8 @@ jobs:
           }
           if storage.count(r"^logo\.(png|jpg|webp)$") != 4:
               raise SystemExit("Each logo policy must match the exact logo filename pattern.")
+          if membership.lower().count("role = 'admin'") != 2:
+              raise SystemExit("UPDATE and DELETE must restrict admin-row management to owners.")
           if storage.lower().count("create policy") != 4:
               raise SystemExit("Expected exactly four logo storage policies.")
           if storage.lower().count("else null") != 4:
