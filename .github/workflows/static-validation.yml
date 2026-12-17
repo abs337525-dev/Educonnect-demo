@@ -90,6 +90,8 @@ jobs:
           portal = Path("0006_student_portal_branding_rpc.sql").read_text()
           frontend = Path("index.html").read_text()
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
+          if "function esc(v)" not in frontend:
+              raise SystemExit("Frontend HTML escaping helper is missing.")
 
           required = {
               "admin teacher-only membership assignment": "role = 'teacher'",
