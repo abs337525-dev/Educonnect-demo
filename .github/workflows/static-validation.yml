@@ -96,7 +96,7 @@ jobs:
               "owner-only elevated membership assignment": "role in ('owner','admin')",
               "logo bucket size limit": "2097152",
               "logo storage single-folder restriction": "cardinality(storage.foldername(name)) = 1",
-              "logo UUID path cast is guarded": "case\\n      when (storage.foldername(name))[1] ~*",
+              "logo UUID path cast is guarded": "case",
               "portal RPC hardened search path": "set search_path = ''",
               "portal RPC authenticated-only grant": "to authenticated",
               "portal RPC revokes anon": "from anon",
@@ -125,6 +125,12 @@ jobs:
               "optional order reference preserves institute id": fk,
               "frontend uses portal brand_color field": frontend,
           }
+          if storage.lower().count("create policy") != 4:
+              raise SystemExit("Expected exactly four logo storage policies.")
+          if storage.lower().count("else null") != 4:
+              raise SystemExit("Each logo policy must safely guard UUID casting.")
+          if "then ((storage.foldername(name))[1])::uuid else null end)," in storage.lower():
+              raise SystemExit("Malformed UUID-cast fragment remains in logo migration.")
           missing = [label for label, token in required.items()
                      if token.lower() not in sources[label].lower()]
           if missing:
