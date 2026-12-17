@@ -60,6 +60,37 @@ jobs:
           PY
           node --check /tmp/educonnect-inline.js
 
+      - name: Test trusted institute logo URL allowlist
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          frontend = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r"function safeInstituteLogo\\(v\\)\\{try\\{.*?\\}catch\\{return ''\\}\\}", frontend)
+          if not match:
+              raise SystemExit("Could not extract safeInstituteLogo() for behavior tests.")
+          source = "const SUPABASE_URL='https://thubidaozrfnsgzftyiu.supabase.co';\\n" + match.group(0)
+          source += r"""
+          const assert = require('node:assert/strict');
+          const id = '123e4567-e89b-12d3-a456-426614174000';
+          const good = 'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png?v=1';
+          assert.equal(safeInstituteLogo(good), good);
+          for (const bad of [
+            'https://evil.example/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'http://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'https://user:pass@thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/other-bucket/' + id + '/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/not-a-uuid/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.svg',
+            'not a URL'
+          ]) assert.equal(safeInstituteLogo(bad), '', 'Rejected unsafe logo URL: ' + bad);
+          console.log('Trusted logo URL allowlist behavior tests passed.');
+          """
+          Path("/tmp/test-logo-url.js").write_text(source, encoding="utf-8")
+          PY
+          node /tmp/test-logo-url.js
+
       - name: Parse staged PostgreSQL migrations
         run: |
           python3 -m pip install --quiet pglast
