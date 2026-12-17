@@ -328,3 +328,14 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Read-only inspection confirmed `course-thumbnails` is a separate public bucket with a 5 MiB limit and image MIME allowlist. Its public read policy is intentionally different from private lesson content.
 - [ ] No storage objects or authenticated test users were used to prove these rules end-to-end. Test cross-institute reads, direct object access and signed URL behavior using a disposable project and fictional accounts.
 - [ ] The planned `institute-logos` bucket is not present in the live project yet; it remains part of staged migration 0005.
+
+
+### Live foreign-key delete-semantics comparison — 17 December 2026
+
+- [x] Compared the live foreign-key delete rules for attendance, fee records, assessment results, course lessons, enrollments, orders, access grants and lesson progress with staged migration 0004.
+- [x] Existing student/course/assessment child relationships use CASCADE, matching the staged composite constraints.
+- [x] Existing course-order-to-course relationship uses RESTRICT, matching the staged composite constraint.
+- [x] Existing access-grant-to-order relationship uses SET NULL; staged composite FK uses PostgreSQL 17's column-list form `ON DELETE SET NULL (order_id)` so the institute key is preserved.
+- [x] Live membership policy inventory contains one SELECT policy and the three write policies replaced by migration 0003. No additional live membership write policy was found in this inspection.
+- [ ] These are schema-metadata comparisons only. No migration was applied and no authenticated role/tenant behavior was executed.
+- [ ] Apply migrations only on a disposable test project first; verify owner/admin/teacher role transitions, cross-institute foreign-key rejection and delete behavior with fictional test data before production.
