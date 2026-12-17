@@ -226,3 +226,13 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 
 **Scope:** This fix is staged in draft PR #2 only. It is not deployed to GitHub Pages and has not been browser-tested.
 - [x] Added a CI source guard requiring institute deep-link selection to match a slug only inside the authenticated user's already-loaded membership list. This is a regression guard, not a substitute for browser or RLS tests.
+
+
+### Trusted institute-logo URL rendering — 17 December 2026
+
+- [x] Frontend review found that institute logo URLs from the database were escaped for HTML attributes but were not restricted to the project's own logo bucket.
+- [x] Added `safeInstituteLogo()` to accept only HTTPS URLs whose origin is this Supabase project and whose path matches the expected institute UUID and `logo.(png|jpg|webp)` object.
+- [x] Applied the same URL validation to the institute workspace header and the student/parent portal logo.
+- [x] Added a GitHub Actions regression guard requiring the trusted-logo helper in both rendering paths.
+- [ ] Confirm the new regression guard passes on the latest PR head.
+- [ ] Browser-test existing institute logos, missing logos, malformed URLs, and valid uploaded PNG/JPG/WebP logos. This source-level check does not replace browser testing or storage-policy tests.
