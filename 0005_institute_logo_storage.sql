@@ -28,6 +28,7 @@ for insert
 to authenticated
 with check (
   bucket_id = 'institute-logos'
+  and cardinality(storage.foldername(name)) = 1
   and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
   and private.has_institute_role(
@@ -43,6 +44,7 @@ for update
 to authenticated
 using (
   bucket_id = 'institute-logos'
+  and cardinality(storage.foldername(name)) = 1
   and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
   and private.has_institute_role(
@@ -52,6 +54,7 @@ using (
 )
 with check (
   bucket_id = 'institute-logos'
+  and cardinality(storage.foldername(name)) = 1
   and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
   and private.has_institute_role(
@@ -67,6 +70,7 @@ for delete
 to authenticated
 using (
   bucket_id = 'institute-logos'
+  and cardinality(storage.foldername(name)) = 1
   and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
   and (storage.filename(name)) ~* '^logo\.(png|jpg|webp)$'
   and private.has_institute_role(
