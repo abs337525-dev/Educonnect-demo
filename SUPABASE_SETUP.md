@@ -60,3 +60,19 @@ The GitHub Pages workflow and static JavaScript syntax check have passed, but th
 ## Multi-institute URL model
 
 The current deployment is a shared app URL. Per-institute slugs may be used in application data, but separate branded subdomains (for example, `school.example.com`) are not configured. That requires a domain, DNS, SSL and host-based routing.
+
+## Email confirmation and sign-in troubleshooting
+
+The current frontend sends the GitHub Pages app URL as the email confirmation redirect. In the Supabase Dashboard, open **Authentication → URL Configuration** and confirm:
+
+- **Site URL:** `https://abs337525-dev.github.io/Educonnect-demo/`
+- **Redirect URL allow-list:** include `https://abs337525-dev.github.io/Educonnect-demo/**`
+
+If a confirmation link opens `localhost`, check the Site URL and allow-list above. Request a new confirmation email only after correcting the configuration; an older link may still point to the old URL.
+
+If the page reports `otp_expired`, the link is expired or has already been used. Return to the app and request one fresh confirmation link.
+
+If Supabase reports `Email rate limit exceeded`, stop repeated sign-up/resend attempts and wait for the provider's rate-limit window to reset. The frontend redirect setting does not reset email throttling. After the cooldown, request one new email. For sustained real-institute use, configure an authorized SMTP provider in Supabase rather than repeatedly retrying the built-in email service.
+
+Never share confirmation links, passwords, invitation tokens, or secret/service-role keys. Keep using fictional test records until the authentication and portal flows have been tested end-to-end.
+
