@@ -124,6 +124,18 @@ jobs:
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
           if "function esc(v)" not in frontend:
               raise SystemExit("Frontend HTML escaping helper is missing.")
+          course_file_guardrails = {
+              "private course content upload bucket": "db.storage.from('course-content').upload(",
+              "course upload institute/course folder path": "const path=inst.id+'/'+id+'/'+Date.now()+'-'+safeName",
+              "course upload MIME allowlist": "['video/mp4','application/pdf','image/jpeg','image/png','image/webp']",
+              "course upload 100 MiB client cap": "file.size>100*1024*1024",
+              "course content uses short-lived signed URL": "createSignedUrl(l.lesson_url,1800)",
+              "external content opens only HTTPS": "if(/^https:\\/\\//i.test(l.lesson_url))",
+              "uploaded object cleanup if lesson insert fails": "db.storage.from('course-content').remove([lessonUrl])",
+          }
+          missing_course_guards = [label for label, token in course_file_guardrails.items() if token not in frontend]
+          if missing_course_guards:
+              raise SystemExit("Missing course-content frontend guardrails: " + ", ".join(missing_course_guards))
           escaped_render_values = (
               "esc(x.title)",
               "esc(x.body)",
