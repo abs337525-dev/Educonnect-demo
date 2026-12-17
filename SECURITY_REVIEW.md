@@ -67,3 +67,18 @@ Until these steps are complete, keep the app in demo mode and use fictional reco
 No schema or production data was changed during these checks.
 
 - Inspected `private.has_institute_role(uuid,text[])`: it is `SECURITY DEFINER` with an empty search path, checks membership against `auth.uid()`, and is executable by `authenticated` but not `anon`. It lives in the non-exposed `private` schema rather than the public API schema. Its owner and function body should remain restricted to the reviewed implementation.
+
+## Finding under remediation: membership role escalation
+
+The live `institute_memberships` policies were inspected. The current INSERT policy permits an existing owner **or admin** to insert a membership row, while the table's role constraint accepts `owner`, `admin`, and `teacher`. The current UPDATE policy likewise permits an owner/admin to set any allowed role. This means an institute admin can potentially grant another account the owner role through the database API, bypassing an owner-only role assignment expectation. The current DELETE policy also permits admins to delete owner membership rows, potentially removing an institute's owner.
+
+**Status: confirmed policy-design risk; not yet changed in the live database.**
+
+A proposed migration, `0003_membership_role_escalation_guard.sql`, is staged in this draft PR. It changes the intended model to:
+- Admins may add or update teacher memberships only.
+- Only owners may grant owner/admin roles.
+- Admins cannot modify or delete owner membership rows.
+- An owner row cannot be deleted unless another owner remains.
+
+This migration has not been applied to Supabase and has not been executed against a test database. Review the intended role model and test with separate owner/admin accounts before applying. The database policy semantics were reviewed statically; no live exploit test was performed.
+
