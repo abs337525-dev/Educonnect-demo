@@ -41,7 +41,7 @@ This is a PWA, not a Play Store app/APK.
 
 ## Security and test data
 
-The public frontend contains only the Supabase project URL and publishable key. Never put a Supabase service-role/secret key in browser code. Public tables have Row Level Security enabled; invitation RPCs are privileged functions with authorization checks and are intentionally callable by signed-in users. Supabase Security Advisor currently reports two warnings for these SECURITY DEFINER RPCs; review them before production use.
+The public frontend contains only the Supabase project URL and publishable key. Never put a Supabase service-role/secret key in browser code. Public tables have Row Level Security enabled; invitation RPCs are privileged functions with authorization checks and are intentionally callable by signed-in users. Supabase Security Advisor currently reports two warnings for these SECURITY DEFINER RPCs and one separate warning because leaked-password protection is disabled; review/resolve these before production use.
 
 Use fictional test data only until browser testing, tenant-isolation testing and a security review are complete. Do not enter real student, guardian, fee or other sensitive information into this demo.
 
