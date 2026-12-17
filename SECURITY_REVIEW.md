@@ -89,3 +89,11 @@ A read-only foreign-key inventory found that several child-to-parent relationshi
 
 The current frontend also routes a signed-in account with more than one institute membership to a setup message rather than offering a workspace selector. Multi-institute workspace switching remains unfinished.
 
+## Proposed composite foreign-key hardening
+
+A read-only mismatch scan was run for 13 institute-scoped relationships across attendance, fee records, assessment results, course lessons, enrollments, orders, access grants, lesson progress, and student portal links. All 13 mismatch counts were zero at the time of the scan. The project had no user-created rows in the earlier table audit, so this is a clean baseline rather than proof from populated production data.
+
+A proposed migration, `0004_cross_institute_composite_foreign_keys.sql`, adds composite unique keys on parent records and composite foreign keys that include `institute_id`. Lesson progress also verifies that the lesson belongs to the same course. The migration is staged only; it has not been applied or executed. It uses a single transaction and validates each new foreign key before commit. Review runtime/locking impact and test with populated sample data on a disposable project first.
+
+This hardening complements, but does not replace, RLS. Authenticated cross-tenant tests remain a release blocker.
+
