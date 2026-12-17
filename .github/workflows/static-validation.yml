@@ -60,6 +60,26 @@ jobs:
           PY
           node --check /tmp/educonnect-inline.js
 
+      - name: Parse staged PostgreSQL migrations
+        run: |
+          python3 -m pip install --quiet pglast
+          python3 - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          for filename in (
+              "0003_membership_role_escalation_guard.sql",
+              "0004_cross_institute_composite_foreign_keys.sql",
+              "0005_institute_logo_storage.sql",
+              "0006_student_portal_branding_rpc.sql",
+          ):
+              sql = Path(filename).read_text(encoding="utf-8")
+              statements = parse_sql(sql)
+              if not statements:
+                  raise SystemExit(f"No SQL statements parsed in {filename}")
+              print(f"Parsed {len(statements)} PostgreSQL statements in {filename}.")
+          PY
+
       - name: Check security migration guardrails
         run: |
           python3 - <<'PY'
@@ -76,7 +96,7 @@ jobs:
               "owner-only elevated membership assignment": "role in ('owner','admin')",
               "logo bucket size limit": "2097152",
               "logo storage single-folder restriction": "cardinality(storage.foldername(name)) = 1",
-              "logo UUID path cast is guarded": "case when (storage.foldername(name))[1] ~*",
+              "logo UUID path cast is guarded": "case\\n      when (storage.foldername(name))[1] ~*",
               "portal RPC hardened search path": "set search_path = ''",
               "portal RPC authenticated-only grant": "to authenticated",
               "portal RPC revokes anon": "from anon",
