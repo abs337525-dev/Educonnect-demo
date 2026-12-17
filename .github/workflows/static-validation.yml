@@ -124,6 +124,32 @@ jobs:
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
           if "function esc(v)" not in frontend:
               raise SystemExit("Frontend HTML escaping helper is missing.")
+          escaped_render_values = (
+              "esc(x.title)",
+              "esc(x.body)",
+              "esc(x.full_name)",
+              "esc(x.student_code||'No ID')",
+              "esc(x.class_name||'No class')",
+              "esc(x.guardian_contact||'')",
+              "esc(s.full_name)",
+              "esc(s.class_name||'')",
+              "esc(names[x.student_id]||'Student')",
+              "esc(x.due_date||'No due date')",
+              "esc(x.note||'Fee record')",
+              "esc(x.applicant_name)",
+              "esc(x.contact_phone)",
+              "esc(x.interested_class||'')",
+              "esc(x.category)",
+              "esc(x.level)",
+              "esc(x.description||'')",
+              "esc(c.title)",
+              "esc(c.description||'')",
+              "esc(x.content_type)",
+              "esc(names[x.student_id]||'Student')",
+          )
+          missing_render_escapes = [item for item in escaped_render_values if item not in frontend]
+          if missing_render_escapes:
+              raise SystemExit("Reviewed database-derived render values are missing HTML escaping: " + ", ".join(missing_render_escapes))
           portal_escaped = (
               "esc(token)",
               "esc(x.students.full_name)",
