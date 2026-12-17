@@ -282,3 +282,20 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] All steps in the `static-validation` job succeeded: JavaScript syntax, trusted institute-logo URL behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
 - [ ] This run did not execute migrations against PostgreSQL, authenticate as owner/admin/student/parent accounts, test tenant isolation, upload real logos, or run a browser end-to-end session.
 - [ ] The live membership role-escalation policies remain unchanged; migration 0003 is staged only. Do not use real student data until the database and browser release blockers are cleared.
+
+
+### Course access and database-version read-only audit — 17 December 2026
+
+- [x] Read-only query confirmed the connected Supabase database runs PostgreSQL 17.12; migration 0004's column-list `ON DELETE SET NULL (order_id)` syntax is compatible with this engine version. This confirms version compatibility only, not successful execution of the migration.
+- [x] Read-only inspection of live `pg_policies` found `course_access_grants` has a SELECT policy for institute staff or the matching learner, and no authenticated INSERT, UPDATE, or DELETE policy. Browser-side authenticated clients therefore cannot directly create or modify access grants through the current RLS policies.
+- [x] Live `course_enrollments` INSERT policy is restricted to institute owners/admins and verifies that both the course and student belong to the supplied institute.
+- [x] Live `course_lesson_progress` INSERT policy requires the signed-in user to have a current, non-revoked, non-expired course access grant and requires the lesson to belong to the same course and institute.
+- [ ] Test these rules using separate authenticated accounts in a disposable project, including direct Data API attempts and storage signed-URL access. Policy metadata inspection is not a substitute for role-based execution tests.
+- [ ] Keep paid course sales disabled until server-side checkout, signed webhook verification, idempotent grant fulfillment, and refund/charge-failure handling are implemented and tested.
+
+
+### Latest PR-head CI verification — 17 December 2026
+
+- [x] Commit `ae484077bee38f297a65fd381d8d7677792d9856` passed GitHub Actions run [#49](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50086206206).
+- [x] The `static-validation` job completed successfully, including JavaScript syntax, actual logo URL helper behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
+- [ ] This run did not execute migrations, authenticate test users, test RLS behavior, or run the app in a browser.
