@@ -97,7 +97,7 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Attempt to attach a student from Institute A to attendance/fees/results/enrollment records belonging to Institute B; the API must reject it.
 - [ ] Attempt to link a portal account to a student while supplying a different institute ID; the API must reject it.
 - [ ] Verify course, lesson, order, grant, and progress records cannot cross institute boundaries.
-- [ ] Test two institute memberships on one account; current UI is expected to show the documented workspace-selection limitation until a selector is implemented.
+- [ ] Test two institute memberships on one account; the workspace selector should switch only among the signed-in user's authorized memberships.
 
 ### Multi-institute workspace selector
 
@@ -116,6 +116,8 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Attempt a lesson-progress row where the lesson belongs to a different course in the same institute; it must fail.
 - [ ] Attempt cross-institute course/order references in access grants; each must fail.
 - [ ] Verify nullable `course_access_grants.order_id` remains allowed when no order is associated.
+- [ ] Delete a linked course order in the disposable project; verify only `order_id` becomes NULL on its access grant and `institute_id` remains intact.
+- [ ] Delete a student/course/lesson in the disposable project and confirm the original CASCADE/RESTRICT behavior is preserved.
 - [ ] Confirm existing single-column foreign keys and application queries continue to work.
 - [ ] Check migration duration, locks, and rollback behavior before considering production application.
 
