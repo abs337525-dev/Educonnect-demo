@@ -299,3 +299,13 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Commit `ae484077bee38f297a65fd381d8d7677792d9856` passed GitHub Actions run [#49](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50086206206).
 - [x] The `static-validation` job completed successfully, including JavaScript syntax, actual logo URL helper behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
 - [ ] This run did not execute migrations, authenticate test users, test RLS behavior, or run the app in a browser.
+
+
+### Student portal HTML-rendering hardening — 17 December 2026
+
+- [x] Reviewed the portal invite, linked-student list, student dashboard, institute branding, attendance, fee and assessment render paths in the draft frontend.
+- [x] Confirmed reviewed database-derived text values in these portal render paths are passed through the shared HTML escaping helper before insertion into HTML.
+- [x] Added CI source guardrails for escaping the invitation token, linked student name, student name, institute name, logo URL, fee note, assessment title, marks and maximum marks.
+- [ ] The CI guard checks expected source expressions only; it is not a complete XSS audit and does not test browser DOM behavior.
+- [ ] Continue reviewing all dynamic HTML interpolation and replace inline event-handler interpolation with event listeners/data attributes where practical.
+- [ ] Complete browser-based portal tests using fictional student, parent and guardian accounts before release.
