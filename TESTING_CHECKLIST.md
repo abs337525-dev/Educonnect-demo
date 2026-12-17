@@ -252,3 +252,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Added a regression case for a 36-character malformed UUID-like folder name.
 - [x] Branding form now rejects an institute name that is empty after trimming whitespace.
 - [ ] Verify the updated CI run passes before considering this patch validated.
+
+
+### Course sales readiness clarification — 17 December 2026
+
+- [x] Course prices are explicitly labelled as display-only until checkout is integrated.
+- [x] Course page warns that online checkout, verified payment webhooks and automatic paid-course access are not connected.
+- [x] Course dashboard uses “Active access grants” rather than implying that every grant is a verified payment.
+- [ ] Before enabling sales: implement provider checkout on a server-side trusted endpoint, verify signed payment webhooks, make fulfillment idempotent, and test refunds/charge failures before granting access.
