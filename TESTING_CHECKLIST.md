@@ -80,3 +80,16 @@ Do not onboard real institutes or process real student data until:
 ## Current status
 
 The notice audience policy correction has been applied and its metadata verified. This is not an end-to-end test and does not establish production readiness. Keep using fictional/demo data until the remaining release blockers are cleared.
+
+### Membership role escalation regression tests
+
+- [ ] As an institute admin, attempt to insert an `owner` membership for a second account; it must be denied.
+- [ ] As an institute admin, attempt to promote a teacher to `admin` or `owner`; it must be denied.
+- [ ] As an institute admin, attempt to update or delete an existing owner membership; it must be denied.
+- [ ] As an institute owner, add a teacher and promote a member to admin/owner as permitted by the product's policy.
+- [ ] Attempt to delete the final owner membership; it must be denied.
+- [ ] Verify a second owner can be removed only when at least one owner remains.
+- [ ] Repeat these tests through the Supabase Data API using separate authenticated test accounts, not only through the UI.
+
+The proposed membership guard migration is staged but not applied. Run these tests against a disposable test project before applying it to the connected project.
+
