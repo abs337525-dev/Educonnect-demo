@@ -4,6 +4,9 @@ This checklist is the minimum validation plan before using EduConnect with real 
 
 ## Current automated/static checks
 
+- [x] Expanded GitHub Actions static checks cover staged membership, composite-FK, logo-storage, and student-portal-branding guardrail markers; latest run passed: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50063443302.
+
+
 - [x] All 18 public base tables have RLS enabled.
 - [x] The main HTML contains one inline JavaScript bundle; a JavaScript syntax parse completed successfully during static review.
 - [x] The browser bundle contains the student portal invite and redemption RPC calls.
