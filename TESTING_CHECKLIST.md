@@ -189,3 +189,16 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 
 
 - [x] Latest GitHub Actions run #20 parsed migrations 0003–0006 and passed all static security guardrails, including owner-only admin-row changes and four exact logo filename checks: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071127976.
+
+### Latest draft validation and frontend review — 17 December 2026
+
+- [x] Latest PR-head workflow run #24 completed successfully for commit `1ed2c2f76fc06d989b07fdccd6e4c7c4d00d162a`: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50077374558.
+- [x] The run passed the configured static checks. Treat this as JavaScript syntax, PostgreSQL grammar parsing, and source-level guardrails only; it is not SQL execution, browser testing, or proof of authorization behavior.
+- [x] Targeted frontend review confirmed that the shared `esc(value)` helper encodes ampersand, angle brackets, quotes, and apostrophes, and that reviewed database-derived text in student, fee, admissions, course, notice, assessment, and portal UI paths is escaped before HTML interpolation.
+- [x] Workspace selector options use DOM-created option elements and `textContent`; portal brand colour is checked against a six-digit hex pattern before being applied.
+- [ ] Complete a full review of every dynamic `innerHTML` interpolation and modal template. The targeted review is not a complete XSS audit.
+- [ ] Replace remaining inline event-handler interpolation with event listeners/data attributes where practical; UUID-only values were observed in reviewed handlers, but this remains a hardening opportunity.
+- [ ] Run real browser tests on Android Chrome for sign-up/sign-in/session refresh, institute switching, student/parent/guardian portal, course content access, branding upload, and mobile layout.
+- [ ] Run authenticated owner/admin/student/parent/guardian and two-institute isolation tests against a disposable database before applying migrations 0003–0006 to the connected project.
+
+**Release status:** PR #2 remains a draft and is not deployed to the live GitHub Pages app. The connected production database has not received migrations 0003–0006. Do not interpret the successful static workflow as approval to merge, deploy, or onboard real student data.
