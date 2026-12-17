@@ -339,3 +339,13 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Live membership policy inventory contains one SELECT policy and the three write policies replaced by migration 0003. No additional live membership write policy was found in this inspection.
 - [ ] These are schema-metadata comparisons only. No migration was applied and no authenticated role/tenant behavior was executed.
 - [ ] Apply migrations only on a disposable test project first; verify owner/admin/teacher role transitions, cross-institute foreign-key rejection and delete behavior with fictional test data before production.
+
+
+### Course-file frontend safeguards review — 17 December 2026
+
+- [x] Reviewed the course lesson upload path: files are placed under institute/course folders in the private `course-content` bucket.
+- [x] Frontend checks the allowed MIME types (MP4, PDF, JPEG, PNG, WebP) and enforces a 100 MiB upload limit before upload. Server-side bucket limits and storage policies remain the actual security boundary.
+- [x] Lesson content is opened using a short-lived 30-minute signed URL; external lesson links are opened only when HTTPS.
+- [x] If lesson-row insertion fails after a successful file upload, frontend attempts to remove the uploaded object.
+- [x] Added CI source guardrails for these course-file handling expectations.
+- [ ] Client-side MIME checks are not authoritative. Verify bucket MIME/size enforcement, signed URL expiry, cross-institute access denial and orphan-file cleanup with real authenticated tests on a disposable project.
