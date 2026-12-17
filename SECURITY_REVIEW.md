@@ -55,3 +55,14 @@ The database constraint permits exactly `all`, `students`, `parents`, and `teach
 4. Complete browser E2E tests, backups/recovery, privacy notice, data retention/deletion process, and incident response ownership.
 
 Until these steps are complete, keep the app in demo mode and use fictional records only.
+
+## Additional exposure checks — 17 December 2026
+
+- Checked all functions in the exposed `public` schema: no function was executable by the `anon` role at the time of the check.
+- Checked the two portal invitation RPC ACLs directly: both are executable by `authenticated`, not `anon`; their ACLs do not grant execution to `PUBLIC`.
+- Checked `public` and `private` schemas for ordinary views: none were returned.
+- A static scan of the current frontend found no use of `user_metadata` or `raw_user_meta_data` for authorization decisions. This is a source scan, not runtime verification.
+- The frontend uses a small HTML-escaping helper in several dynamic UI areas; dynamic HTML generation still requires a complete context-by-context review.
+
+No schema or production data was changed during these checks.
+
