@@ -209,7 +209,7 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Source review confirmed the invitation URL uses the `portal_invite` query parameter and the portal redemption screen reads that same parameter.
 - [x] Source review confirmed the `setup` screen exists and the no-membership branch now routes a new signed-in account there when it has no portal invitation or existing portal link.
 - [x] Source review confirmed an account arriving with a portal invitation token or an existing student portal link is routed to the Student / Parent portal.
-- [x] GitHub Actions static validation run #26 passed for the latest draft PR head: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50079543630.
+- [x] GitHub Actions static validation run #26 passed for the application-code commit `3ac67300d1cce7f75a3be8f3c9b106fb74e7a75a`: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50079543630. The later checklist-only commit `d7631615c8744535d3168bd03a631cab2c80124e` has not yet reported a separate workflow run.
 - [ ] Browser-test a newly confirmed account with no memberships and verify it can create its first institute.
 - [ ] Browser-test a fresh student/parent invitation and verify the token is prefilled and redemption succeeds.
 - [ ] Browser-test an already-linked portal account with no institute membership and verify its linked student list loads.
