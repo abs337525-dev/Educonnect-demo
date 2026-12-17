@@ -66,3 +66,4 @@ Until these steps are complete, keep the app in demo mode and use fictional reco
 
 No schema or production data was changed during these checks.
 
+- Inspected `private.has_institute_role(uuid,text[])`: it is `SECURITY DEFINER` with an empty search path, checks membership against `auth.uid()`, and is executable by `authenticated` but not `anon`. It lives in the non-exposed `private` schema rather than the public API schema. Its owner and function body should remain restricted to the reviewed implementation.
