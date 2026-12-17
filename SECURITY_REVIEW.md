@@ -123,3 +123,12 @@ Static review found that the logo storage policies validated the UUID folder seg
 ## Full public foreign-key inventory — 17 December 2026
 
 A read-only inventory of all foreign keys in the public schema was compared with the proposed composite-FK migration. The migration covers the cross-entity relationships present in the inventory: attendance/student; fee_records/student; assessment_results/assessment and student; course_lessons/course; course_enrollments/course and student; course_orders/course; course_access_grants/course and optional order; course_lesson_progress/course and lesson; and student_portal_links/student. The remaining institute-scoped tables in the inventory (including admissions, homework, notices, timetable_entries, and institute_memberships) have institute/user references but no additional institute-scoped parent-record foreign key in the inspected schema. This is a metadata coverage review only; it does not prove RLS authorization or runtime behavior.
+
+
+## Fresh membership-policy and migration-history check — 17 December 2026
+
+A fresh read-only inspection of the live project confirmed that the current INSERT, UPDATE, and DELETE policies on `public.institute_memberships` still authorize any existing owner or admin role through `private.has_institute_role(institute_id, ARRAY['owner','admin'])`. The live policies do not yet restrict admins to teacher-only changes. This confirms the role-escalation remediation in migration 0003 is still needed and is not live.
+
+The live migration history currently ends with `20261217120027 notice_audience_relationship_rls`; proposed migrations 0003–0006 from the draft PR are not recorded as applied. The live `course_access_grants.order_id` column is nullable, consistent with the proposed composite-FK migration's optional order reference.
+
+No Supabase development branches currently exist. Supabase documentation describes database branching as a paid-plan feature; branch creation can incur charges. No branch was created and no charge was initiated. The next safe migration test requires an explicitly approved disposable environment (or a separate test project) before running DDL.
