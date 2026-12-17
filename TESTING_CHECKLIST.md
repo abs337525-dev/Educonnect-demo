@@ -176,3 +176,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Confirmed `course_access_grants.order_id` is nullable, matching the intended optional order relationship in migration 0004.
 - [x] Checked for existing Supabase development branches: none exist. No branch was created because branching may incur paid-plan/hourly costs and requires a safe test environment.
 - [ ] Run migrations 0003–0006 on a disposable project/branch and execute authenticated role, tenant-isolation, storage and portal tests before any production migration.
+
+
+### Logo storage SQL repair and parser test
+
+- [x] Replaced malformed/duplicated draft SQL in `0005_institute_logo_storage.sql` with four clean policies and guarded UUID conversion.
+- [x] Added a PostgreSQL grammar parse step for migrations 0003–0006 using `pglast` in GitHub Actions.
+- [x] Added regression checks for exactly four storage policies, four safe UUID-cast fallbacks, and absence of the malformed fragment.
+- [ ] Await the latest workflow result; SQL parsing is not database execution or authorization testing.
+- [ ] Do not apply migration 0005 to the live project until the parser and disposable-project tests pass.
