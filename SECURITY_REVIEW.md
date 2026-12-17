@@ -181,3 +181,12 @@ A targeted source review checked the app's `innerHTML` rendering sites and modal
 This is a targeted static source review, not a complete XSS audit. Continue to review every new `innerHTML`/modal interpolation and avoid placing untrusted strings into HTML, attributes, URLs, CSS, or inline JavaScript. Database-generated UUIDs used in existing inline handlers are expected to be UUID values, but replacing inline handlers with event listeners and data attributes would further reduce risk.
 
 The GitHub Actions static workflow now includes a guardrail that fails if the shared `esc(value)` helper is removed. This check confirms only that the helper declaration remains; it does not prove every interpolation is escaped or test browser behavior.
+
+
+## Course access and sales readiness clarification — 17 December 2026
+
+A source review of the draft course workflow confirmed that course prices are catalogue display values only. No checkout, provider signature verification, payment webhook, refund handling, or verified-payment fulfillment is implemented. Manual institute course enrollment and course access grants are separate concepts and must not be represented as evidence of a customer payment. The UI now labels the displayed price as display-only and describes the dashboard count as learners with active access (unique users with a non-revoked, non-expired grant).
+
+Before online sales are enabled, implement server-side provider checkout creation, verify signed webhooks on a trusted server, enforce idempotent order fulfillment, and test failed/cancelled payments, refunds, replayed events, and cross-institute order isolation. Do not grant paid access based solely on a browser redirect or client-submitted payment status.
+
+Static validation run #43 completed successfully for commit `5211c26`. Subsequent changes to the learner-count label and its workflow guard are newer than that run and require their own CI result. No live database changes or payment-provider connections were made.
