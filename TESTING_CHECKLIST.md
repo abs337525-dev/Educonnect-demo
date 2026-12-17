@@ -274,3 +274,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Documentation-only commit `afeec8ac357586873f29aa54bb9d5f125a7eed04` passed GitHub Actions run [#47](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50085748001).
 - [ ] Runtime validation remains outstanding: no disposable Supabase project, separate authenticated test identities, or browser end-to-end run is available in this workflow.
 - [ ] Live `institute_memberships` role-escalation policies remain unchanged until migration 0003 is tested and deliberately applied. Do not onboard real institutes or real student data before this is resolved.
+
+
+### Latest CI verification — 17 December 2026
+
+- [x] Documentation commit `22289b2993d53722ae74072724aa2bfd3c6a83cc` passed GitHub Actions run [#48](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50085927376).
+- [x] All steps in the `static-validation` job succeeded: JavaScript syntax, trusted institute-logo URL behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
+- [ ] This run did not execute migrations against PostgreSQL, authenticate as owner/admin/student/parent accounts, test tenant isolation, upload real logos, or run a browser end-to-end session.
+- [ ] The live membership role-escalation policies remain unchanged; migration 0003 is staged only. Do not use real student data until the database and browser release blockers are cleared.
