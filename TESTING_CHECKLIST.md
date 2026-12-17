@@ -225,3 +225,4 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Browser-test two memberships on one account: open each institute slug directly, switch using the selector, refresh, and confirm the correct name/logo/colour/data remain selected.
 
 **Scope:** This fix is staged in draft PR #2 only. It is not deployed to GitHub Pages and has not been browser-tested.
+- [x] Added a CI source guard requiring institute deep-link selection to match a slug only inside the authenticated user's already-loaded membership list. This is a regression guard, not a substitute for browser or RLS tests.
