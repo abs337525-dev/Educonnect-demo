@@ -100,6 +100,7 @@ The notice audience policy correction has been applied and its metadata verified
 
 - [ ] As an institute admin, attempt to insert an `owner` membership for a second account; it must be denied.
 - [ ] As an institute admin, attempt to promote a teacher to `admin` or `owner`; it must be denied.
+- [ ] As an institute admin, attempt to demote or delete another admin membership; it must be denied.
 - [ ] As an institute admin or owner, attempt to update or delete an existing owner membership; it must be denied by these policies.
 - [ ] As an institute owner, add a teacher and promote a member to admin/owner as permitted by the product's policy.
 - [ ] Attempt to delete any owner membership; it must be denied. Ownership transfer/removal is intentionally not supported by this migration.
