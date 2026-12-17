@@ -167,3 +167,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Call the branding RPC for an unlinked student ID and verify it returns no rows.
 - [ ] Verify anon cannot execute the RPC and authenticated users cannot retrieve branding for unrelated students.
 - [ ] Verify a linked account still cannot read institute membership or other institute administration records.
+
+
+### Latest membership-policy and migration-history recheck
+
+- [x] Re-read live `institute_memberships` policies: owner/admin INSERT, UPDATE and DELETE authorization remains broad; proposed migration 0003 has not been applied.
+- [x] Confirmed live migration history ends at `notice_audience_relationship_rls`; proposed migrations 0003–0006 are not applied.
+- [x] Confirmed `course_access_grants.order_id` is nullable, matching the intended optional order relationship in migration 0004.
+- [x] Checked for existing Supabase development branches: none exist. No branch was created because branching may incur paid-plan/hourly costs and requires a safe test environment.
+- [ ] Run migrations 0003–0006 on a disposable project/branch and execute authenticated role, tenant-isolation, storage and portal tests before any production migration.
