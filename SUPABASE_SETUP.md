@@ -22,7 +22,7 @@ The app has a live Supabase connection in its current code. The earlier descript
 - Student/parent/guardian portal invitations and linked-student dashboard
 - Learner course progress
 
-All current public base tables have Row Level Security enabled. The portal invitation flow uses two SECURITY DEFINER RPC functions. The functions check the signed-in user and authorization conditions, but Supabase Security Advisor currently reports two warnings because authenticated users can execute them. Review these warnings and the function bodies before production use.
+All current public base tables have Row Level Security enabled. The portal invitation flow uses two SECURITY DEFINER RPC functions. The functions check the signed-in user and authorization conditions, but Supabase Security Advisor currently reports two warnings because authenticated users can execute them, plus a separate warning because leaked-password protection is disabled. Review the RPCs and enable leaked-password protection in Supabase Auth before production use.
 
 ## Student / parent / guardian invitation flow
 
