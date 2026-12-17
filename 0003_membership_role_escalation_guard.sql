@@ -29,8 +29,15 @@ on public.institute_memberships
 for update
 to authenticated
 using (
-  role <> 'owner'
-  and private.has_institute_role(institute_id, array['owner','admin'])
+  (
+    role = 'teacher'
+    and private.has_institute_role(institute_id, array['owner','admin'])
+  )
+  or
+  (
+    role = 'admin'
+    and private.has_institute_role(institute_id, array['owner'])
+  )
 )
 with check (
   (
@@ -51,6 +58,13 @@ on public.institute_memberships
 for delete
 to authenticated
 using (
-  role <> 'owner'
-  and private.has_institute_role(institute_id, array['owner','admin'])
+  (
+    role = 'teacher'
+    and private.has_institute_role(institute_id, array['owner','admin'])
+  )
+  or
+  (
+    role = 'admin'
+    and private.has_institute_role(institute_id, array['owner'])
+  )
 );
