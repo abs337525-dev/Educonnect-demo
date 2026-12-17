@@ -374,3 +374,19 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] This is static validation only. It does not apply migrations, execute RLS policies as authenticated roles, test cross-institute data isolation, or launch Android/browser end-to-end tests.
 - [ ] PR #2 is still open, draft, and unmerged. The connected production database still has the known membership role-escalation policy risk until migration 0003 is safely tested and deliberately applied.
 - [ ] No disposable Supabase project/branch is available in the current workflow. Do not run staged migrations against production as a substitute for a test environment.
+
+
+### Latest PR-head validation and role-test matrix — 17 December 2026
+
+- [x] Draft PR head `69c47729cfd3e53812f74f64bc3441172c94e421` passed GitHub Actions run [#65](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50091003785).
+- [x] Every configured static-validation step succeeded: inline JavaScript syntax, trusted logo URL behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and source-level migration guardrails.
+- [ ] Static validation is not runtime authorization evidence. The following role matrix must be executed against a disposable Supabase project with fictional accounts before production release:
+  - [ ] Owner: can add/remove teacher and admin memberships; cannot accidentally delete/demote the last owner through ordinary membership writes.
+  - [ ] Admin: can manage teacher memberships only; attempts to create/promote/delete an owner or admin membership are denied.
+  - [ ] Teacher: cannot manage institute memberships or access another institute's records.
+  - [ ] Student: can read only their linked profile and permitted student-facing records; cannot read another student's fees, attendance, marks, notices or course files.
+  - [ ] Parent/guardian: can read only explicitly linked student records; test a guardian linked to multiple students and a parent linked to students across different institutes.
+  - [ ] Unlinked authenticated account and anonymous visitor: cannot call the linked-student branding RPC for unrelated students or access private course content.
+  - [ ] Cross-institute writes: attempt mismatched institute/student/course/lesson/order IDs and confirm composite constraints reject them.
+  - [ ] Storage: verify logo writes are institute-scoped, course content is private, signed URLs expire, and unauthorized direct object reads fail.
+- [ ] PR #2 remains draft and unmerged. Migrations 0003–0006 remain unapplied to the connected production database. No real student data should be entered until the role matrix and Android/browser E2E checks pass.
