@@ -92,3 +92,10 @@ The notice audience policy correction has been applied and its metadata verified
 
 The proposed membership guard migration is staged but not applied. Run these tests against a disposable test project before applying it to the connected project.
 
+### Cross-institute data integrity tests
+
+- [ ] Attempt to attach a student from Institute A to attendance/fees/results/enrollment records belonging to Institute B; the API must reject it.
+- [ ] Attempt to link a portal account to a student while supplying a different institute ID; the API must reject it.
+- [ ] Verify course, lesson, order, grant, and progress records cannot cross institute boundaries.
+- [ ] Test two institute memberships on one account; current UI is expected to show the documented workspace-selection limitation until a selector is implemented.
+
