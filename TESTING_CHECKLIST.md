@@ -401,3 +401,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Inline event handlers remain a maintainability and hardening concern. Migrate them incrementally to `addEventListener` and stable data attributes, then test modal, navigation, search, forms and portal actions in a real browser. Avoid a broad mechanical rewrite without browser tests.
 - [ ] Dynamic HTML sinks still require full context-aware review; escaping text alone does not validate URLs, attributes, or event-handler contexts.
 - [ ] PR #2 remains draft and unmerged; migrations 0003–0006 remain unapplied to production. Runtime role/tenant and Android/browser tests are still release blockers.
+
+
+### Latest draft validation — 17 December 2026
+
+- [x] Draft PR head `fcee29bcc2e75ac20d4e8bee77132732d6d7745f` passed GitHub Actions run [#67](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50091404659).
+- [x] The `static-validation` job passed all configured steps: inline JavaScript syntax, trusted institute-logo URL behavior assertions, PostgreSQL grammar parsing for staged migrations 0003–0006, and configured source-level security guardrails.
+- [ ] Run #67 is static validation only. It did not execute migrations against a database, authenticate as separate roles, test tenant isolation, or run Android/browser end-to-end flows.
+- [ ] PR #2 remains open, draft and unmerged. Migrations 0003–0006 remain unapplied to the connected production database. Do not use real institute/student data until runtime security and browser tests pass.
