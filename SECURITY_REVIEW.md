@@ -144,3 +144,8 @@ The GitHub Actions workflow now installs the PostgreSQL parser `pglast` and pars
 ### Parser and static guardrail result — latest
 
 The repaired staged migrations 0003–0006 all passed PostgreSQL grammar parsing in GitHub Actions. The logo-storage regression checks also passed after correcting the filename-pattern assertion. Latest successful run: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50070094195. This remains static validation only; no SQL was executed against the live project or a disposable database.
+
+
+## Additional storage-policy source correction — 17 December 2026
+
+A closer review of the staged logo-storage policy found the filename regular expression was over-escaped: it could match a literal backslash instead of the intended dot in `logo.png`, `logo.jpg`, or `logo.webp`. The draft migration now uses the exact regex `^logo\\.(png|jpg|webp)$` in all four policies, and CI checks for four exact occurrences. This is a source-level correction only; the storage migration remains unapplied and requires disposable-project upload/overwrite/delete tests.
