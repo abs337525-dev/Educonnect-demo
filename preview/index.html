@@ -17,7 +17,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL='https://thubidaozrfnsgzftyiu.supabase.co';const SUPABASE_KEY='sb_publishable_9D9fcLfogC2VdepoAZ3TnQ_TLshlUjz';const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,inst=null,students=[],currentPage='home';
-const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
+const $=id=>document.getElementById(id),today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function msg(id,t){$(id).textContent=t}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){['auth','setup','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function go(id){currentPage=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));({home:loadHome,students:loadStudents,attendance:loadAttendance,fees:loadFees,admissions:loadAdmissions,courses:loadCourses}[id]||(()=>{}))();window.scrollTo(0,0)}
