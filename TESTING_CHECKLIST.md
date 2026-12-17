@@ -202,3 +202,17 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Run authenticated owner/admin/student/parent/guardian and two-institute isolation tests against a disposable database before applying migrations 0003–0006 to the connected project.
 
 **Release status:** PR #2 remains a draft and is not deployed to the live GitHub Pages app. The connected production database has not received migrations 0003–0006. Do not interpret the successful static workflow as approval to merge, deploy, or onboard real student data.
+
+
+### New-institute and portal invitation routing — 17 December 2026
+
+- [x] Source review confirmed the invitation URL uses the `portal_invite` query parameter and the portal redemption screen reads that same parameter.
+- [x] Source review confirmed the `setup` screen exists and the no-membership branch now routes a new signed-in account there when it has no portal invitation or existing portal link.
+- [x] Source review confirmed an account arriving with a portal invitation token or an existing student portal link is routed to the Student / Parent portal.
+- [x] GitHub Actions static validation run #26 passed for the latest draft PR head: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50079543630.
+- [ ] Browser-test a newly confirmed account with no memberships and verify it can create its first institute.
+- [ ] Browser-test a fresh student/parent invitation and verify the token is prefilled and redemption succeeds.
+- [ ] Browser-test an already-linked portal account with no institute membership and verify its linked student list loads.
+- [ ] Confirm the live app remains unchanged until this draft PR is reviewed, approved, merged, and deployed.
+
+**Scope note:** The routing fix is committed only to draft PR #2. The successful workflow checks JavaScript syntax, PostgreSQL grammar, and static guardrails; it does not run a browser or authenticate test users.
