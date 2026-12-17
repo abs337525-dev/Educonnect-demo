@@ -118,3 +118,8 @@ Latest run: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/500634
 ## Additional storage-policy hardening — 17 December 2026
 
 Static review found that the logo storage policies validated the UUID folder segment with a regex and also cast that segment to UUID in the same boolean expression. SQL boolean evaluation order is not guaranteed, so a malformed folder string could cause a cast error even though the regex predicate is present. The staged migration now uses a guarded CASE expression for the UUID cast in all three write policies, returning NULL for a malformed folder segment. A workflow guardrail checks that the CASE guard remains present. This avoids relying on predicate evaluation order; it does not change live storage policies because migration 0005 remains unapplied.
+
+
+## Full public foreign-key inventory — 17 December 2026
+
+A read-only inventory of all foreign keys in the public schema was compared with the proposed composite-FK migration. The migration covers the cross-entity relationships present in the inventory: attendance/student; fee_records/student; assessment_results/assessment and student; course_lessons/course; course_enrollments/course and student; course_orders/course; course_access_grants/course and optional order; course_lesson_progress/course and lesson; and student_portal_links/student. The remaining institute-scoped tables in the inventory (including admissions, homework, notices, timetable_entries, and institute_memberships) have institute/user references but no additional institute-scoped parent-record foreign key in the inspected schema. This is a metadata coverage review only; it does not prove RLS authorization or runtime behavior.
