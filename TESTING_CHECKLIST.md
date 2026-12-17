@@ -77,6 +77,18 @@ Do not onboard real institutes or process real student data until:
 5. Payment checkout is integrated only through a compliant provider with server-side webhook verification. Never mark an order paid from browser code.
 6. Any institute-specific branded subdomain feature is implemented and tested; it is not currently available.
 
+
+### Read-only database audit (17 Dec 2026)
+
+- [x] Inspected the live project's foreign-key and unique-constraint metadata without changing data or schema.
+- [x] Confirmed the scoped parent tables used by migration 0004 have the required institute-scoped unique keys proposed by that migration (students, assessments, courses, course_orders, and course_lessons).
+- [x] Confirmed the corresponding child tables currently retain their original single-column foreign keys; the composite constraints in migration 0004 are therefore still only proposed, not active.
+- [x] Read-only row counts returned zero for students, attendance, fee_records, assessment_results, course_enrollments, course_orders, course_access_grants, course_lesson_progress, and student_portal_links. This means there are no live sample records with which to demonstrate cross-tenant isolation.
+- [ ] No disposable Supabase project or separate authenticated owner/admin/student/parent test accounts are currently available in this workflow. Do not create fake accounts or records in the live project. Role-based API tests remain blocked until a dedicated test project and test identities are provided.
+- [ ] The successful GitHub Actions workflow validates JavaScript syntax and static migration guardrails only; it does not execute SQL migrations, authenticate as different roles, or prove tenant isolation.
+
+**Important:** The zero-row audit is not proof that cross-tenant access is secure. It only establishes that the inspected tables are empty at the time of the read-only check. Keep migrations 0003–0006 unapplied to the live project until they have passed on a disposable project.
+
 ## Current status
 
 The notice audience policy correction has been applied and its metadata verified. This is not an end-to-end test and does not establish production readiness. Keep using fictional/demo data until the remaining release blockers are cleared.
