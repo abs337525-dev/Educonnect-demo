@@ -188,4 +188,4 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] Do not apply migration 0005 to the live project until the parser and disposable-project tests pass.
 
 
-- [x] Latest GitHub Actions run parsed migrations 0003–0006 and passed all static security guardrails after the logo SQL repair: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50070094195.
+- [x] Latest GitHub Actions run #20 parsed migrations 0003–0006 and passed all static security guardrails, including owner-only admin-row changes and four exact logo filename checks: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071127976.
