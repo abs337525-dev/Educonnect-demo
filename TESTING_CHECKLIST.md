@@ -357,3 +357,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] This workflow does not execute the staged SQL against a database, run authenticated role/tenant-isolation tests, or perform Android/browser end-to-end testing.
 - [ ] PR #2 remains open and in draft; its changes are not deployed. Migrations 0003–0006 remain unapplied to the connected production database.
 - [ ] Next release gate: obtain a disposable test Supabase project and run the migration + fictional-account test matrix before any production change.
+
+
+### Latest PR-head static validation — 17 December 2026
+
+- [x] Draft PR head `28db1ed5e286076bf39e056fdca2d34a812ca427` completed GitHub Actions run [#63](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50090400780) successfully.
+- [x] All configured static-validation steps passed: inline JavaScript syntax, extracted trusted institute-logo URL behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level security guardrails.
+- [ ] Run #63 does not execute migrations against PostgreSQL, authenticate owner/admin/student/parent/guardian accounts, test cross-institute isolation, or run Android/browser end-to-end tests.
+- [ ] PR #2 remains draft and unmerged; migrations 0003–0006 remain unapplied to the connected production database. Continue to use fictional demo data only until the runtime release gates are completed.
