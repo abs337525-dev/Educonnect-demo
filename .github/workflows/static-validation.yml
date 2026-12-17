@@ -128,6 +128,8 @@ jobs:
               raise SystemExit("Institute logos must be restricted to the trusted project storage bucket in workspace and portal views.")
           if "memberships.find(m=>m.institute_id===requested||m.institutes.slug===requested)" not in frontend:
               raise SystemExit("Workspace deep-link must match slugs only within the authenticated membership list.")
+          if "const learnersWithActiveAccess=new Set(activeGrants.map(g=>g.user_id)).size;" not in frontend or "<span>Learners with active access</span>" not in frontend:
+              raise SystemExit("Course access count must be labelled as learners, not grants or verified payments.")
 
           required = {
               "admin teacher-only membership assignment": "role = 'teacher'",
