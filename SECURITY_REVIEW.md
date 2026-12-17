@@ -132,3 +132,10 @@ A fresh read-only inspection of the live project confirmed that the current INSE
 The live migration history currently ends with `20261217120027 notice_audience_relationship_rls`; proposed migrations 0003–0006 from the draft PR are not recorded as applied. The live `course_access_grants.order_id` column is nullable, consistent with the proposed composite-FK migration's optional order reference.
 
 No Supabase development branches currently exist. Supabase documentation describes database branching as a paid-plan feature; branch creation can incur charges. No branch was created and no charge was initiated. The next safe migration test requires an explicitly approved disposable environment (or a separate test project) before running DDL.
+
+
+## Logo-storage migration repair — 17 December 2026
+
+A source review found that the staged `0005_institute_logo_storage.sql` had malformed fragments around the UUID-folder cast and duplicated policy text. The draft migration was replaced with a clean four-policy definition (public read; authenticated owner/admin insert, update, delete), exact one-folder path restriction, filename allowlist, and CASE-guarded UUID conversion. This is a source repair only; it has not been applied to the live database.
+
+The GitHub Actions workflow now installs the PostgreSQL parser `pglast` and parses migrations 0003–0006, in addition to the inline JavaScript syntax check and static guardrail checks. A passing parser confirms SQL grammar only; it does not execute DDL, validate Supabase-specific policy behavior, or prove authorization correctness. Wait for the workflow result before treating this repair as statically validated.
