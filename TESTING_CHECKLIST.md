@@ -390,3 +390,14 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
   - [ ] Cross-institute writes: attempt mismatched institute/student/course/lesson/order IDs and confirm composite constraints reject them.
   - [ ] Storage: verify logo writes are institute-scoped, course content is private, signed URLs expire, and unauthorized direct object reads fail.
 - [ ] PR #2 remains draft and unmerged. Migrations 0003–0006 remain unapplied to the connected production database. No real student data should be entered until the role matrix and Android/browser E2E checks pass.
+
+
+### Latest static validation and frontend event-handler inventory — 17 December 2026
+
+- [x] Draft PR head `9f03a9b342ae96e93fe4b65d6b726063fab30a34` passed GitHub Actions run [#66](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50091153774).
+- [x] All configured static-validation steps completed successfully.
+- [x] Read-only source inventory of `index.html` found inline event-handler attributes / handler assignments across the app (31 matching source lines in this inventory). The count is a search inventory, not 31 confirmed vulnerabilities.
+- [x] The reviewed dashboard render paths continue to use `esc()` for the displayed database-derived strings previously audited.
+- [ ] Inline event handlers remain a maintainability and hardening concern. Migrate them incrementally to `addEventListener` and stable data attributes, then test modal, navigation, search, forms and portal actions in a real browser. Avoid a broad mechanical rewrite without browser tests.
+- [ ] Dynamic HTML sinks still require full context-aware review; escaping text alone does not validate URLs, attributes, or event-handler contexts.
+- [ ] PR #2 remains draft and unmerged; migrations 0003–0006 remain unapplied to production. Runtime role/tenant and Android/browser tests are still release blockers.
