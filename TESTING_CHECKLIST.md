@@ -48,6 +48,8 @@ Do not use real student names, phone numbers, addresses, marks, fee details, or 
 - [ ] An expired invite cannot be redeemed.
 - [ ] A malformed token or unsupported relationship is rejected.
 - [ ] A linked user cannot view another student's profile, attendance, fees, homework, notices, timetable, or results.
+- [ ] Student accounts can read only `all` and student-targeted notices; parent/guardian accounts can read only `all` and parent-targeted notices; teacher-only notices remain private to institute staff.
+- [ ] Review and apply `0002_notice_audience_rls.sql` through the normal database change process before relying on relationship-specific notice visibility.
 - [ ] Removing a portal link immediately removes access on the next database request/session refresh.
 
 ### Courses and content access
@@ -76,4 +78,4 @@ Do not onboard real institutes or process real student data until:
 
 ## Current status
 
-The latest static syntax check passed. This is not an end-to-end test and does not establish production readiness. Keep using fictional/demo data until the release blockers are cleared.
+The latest static syntax check passed. A policy review identified that the existing portal-notice SELECT rule does not distinguish student, parent, and guardian relationships. A proposed replacement is included in `0002_notice_audience_rls.sql`; it has **not** been applied to the live database. Review and apply it through the normal migration process, then test each relationship with fictional accounts. This static review is not an end-to-end test and does not establish production readiness. Keep using fictional/demo data until the release blockers are cleared.
