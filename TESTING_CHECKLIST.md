@@ -85,10 +85,9 @@ The notice audience policy correction has been applied and its metadata verified
 
 - [ ] As an institute admin, attempt to insert an `owner` membership for a second account; it must be denied.
 - [ ] As an institute admin, attempt to promote a teacher to `admin` or `owner`; it must be denied.
-- [ ] As an institute admin, attempt to update or delete an existing owner membership; it must be denied.
+- [ ] As an institute admin or owner, attempt to update or delete an existing owner membership; it must be denied by these policies.
 - [ ] As an institute owner, add a teacher and promote a member to admin/owner as permitted by the product's policy.
-- [ ] Attempt to delete the final owner membership; it must be denied.
-- [ ] Verify a second owner can be removed only when at least one owner remains.
+- [ ] Attempt to delete any owner membership; it must be denied. Ownership transfer/removal is intentionally not supported by this migration.
 - [ ] Repeat these tests through the Supabase Data API using separate authenticated test accounts, not only through the UI.
 
 The proposed membership guard migration is staged but not applied. Run these tests against a disposable test project before applying it to the connected project.
