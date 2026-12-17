@@ -132,7 +132,7 @@ jobs:
               )
               if not match:
                   raise SystemExit(f"Missing membership {action.upper()} policy.")
-              policy_blocks[action] = re.sub(r"\\s+", " ", match.group(0).lower())
+              policy_blocks[action] = re.sub(r"\s+", " ", match.group(0).lower())
 
           insert_policy = policy_blocks["insert"]
           if "role = 'teacher'" not in insert_policy or "role in ('owner','admin')" not in insert_policy:
