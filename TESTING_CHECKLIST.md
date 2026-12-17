@@ -318,3 +318,13 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Added CI source guardrails for representative escaped notice, student, guardian contact, attendance, fee, admission, course and lesson fields.
 - [ ] The source guard checks expected escaping expressions, not every possible HTML sink or runtime DOM behavior; a full XSS audit and browser tests remain outstanding.
 - [ ] Continue migrating inline `onclick` handlers to event listeners/data attributes and run browser-based functional tests before release.
+
+
+### Live course-file storage policy audit — 17 December 2026
+
+- [x] Read-only inspection confirmed `course-content` is a private bucket with a 100 MiB size limit and allowlisted MP4, PDF, JPEG, PNG and WebP MIME types.
+- [x] Read-only policy inspection confirmed upload/update/delete for `course-content` require authenticated institute owner/admin/teacher membership and UUID-shaped institute/course folders.
+- [x] Read-only inspection confirmed content SELECT is limited to institute staff or a signed-in user with a matching current, non-revoked, non-expired `course_access_grants` row for the institute/course encoded in the storage path.
+- [x] Read-only inspection confirmed `course-thumbnails` is a separate public bucket with a 5 MiB limit and image MIME allowlist. Its public read policy is intentionally different from private lesson content.
+- [ ] No storage objects or authenticated test users were used to prove these rules end-to-end. Test cross-institute reads, direct object access and signed URL behavior using a disposable project and fictional accounts.
+- [ ] The planned `institute-logos` bucket is not present in the live project yet; it remains part of staged migration 0005.
