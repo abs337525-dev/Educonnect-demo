@@ -6,6 +6,18 @@ Read-only review of the connected Supabase project's public-schema RLS metadata,
 
 This is not a penetration test or a substitute for an independent security review.
 
+## Latest live metadata check — 17 December 2026
+
+A fresh read-only check of the connected project confirmed:
+- 18 public base tables; RLS is enabled on all 18.
+- 70 public-schema RLS policies were listed at the time of the check.
+- The two policies available to the `anon` role are SELECT-only: published courses and preview lessons belonging to published courses. No anonymous write policy was found in this policy listing.
+- The table listing returned zero rows for each of the 18 public tables at the time checked. This indicates the demo database was empty at that moment; it is not proof that future writes or access paths are safe.
+- Security Advisor reports three WARN findings: the two invite SECURITY DEFINER RPC warnings described above, plus leaked-password protection disabled.
+
+These are metadata/configuration checks only. They do not prove tenant isolation or portal visibility behavior for authenticated accounts.
+
+
 ## Positive findings
 
 - Row Level Security is enabled on all 18 public base tables in the inspected project.
