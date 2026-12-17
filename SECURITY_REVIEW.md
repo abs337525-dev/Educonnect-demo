@@ -173,3 +173,11 @@ The Security Advisor warnings for these two functions are therefore expected fro
 A fresh Security Advisor check still reports leaked-password protection disabled. No Auth setting was changed. The live membership role-escalation policies also remain unchanged until migration 0003 is tested and separately approved.
 
 Latest GitHub Actions static-validation run [#21](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071215934) passed inline JavaScript syntax, PostgreSQL grammar parsing for staged migrations 0003–0006, and static guardrail checks. It does not execute the migrations or prove runtime authorization behavior.
+
+## Frontend dynamic HTML output review — 17 December 2026
+
+A targeted source review checked the app's `innerHTML` rendering sites and modal templates. The shared `esc(value)` helper encodes ampersand, angle brackets, double quotes, and apostrophes. The reviewed database-derived text fields in student, fee, admissions, course, notice, assessment, and portal rendering paths are passed through this helper before HTML interpolation. Workspace selector options are created with DOM APIs and assign institute names through `textContent`. The portal brand colour is validated against a six-digit hex pattern before use in inline style construction.
+
+This is a targeted static source review, not a complete XSS audit. Continue to review every new `innerHTML`/modal interpolation and avoid placing untrusted strings into HTML, attributes, URLs, CSS, or inline JavaScript. Database-generated UUIDs used in existing inline handlers are expected to be UUID values, but replacing inline handlers with event listeners and data attributes would further reduce risk.
+
+The GitHub Actions static workflow now includes a guardrail that fails if the shared `esc(value)` helper is removed. This check confirms only that the helper declaration remains; it does not prove every interpolation is escaped or test browser behavior.
