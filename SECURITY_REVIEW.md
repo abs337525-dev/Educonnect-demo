@@ -154,3 +154,8 @@ A closer review of the staged logo-storage policy found the filename regular exp
 ### Membership policy scope refinement — 17 December 2026
 
 A second static review tightened the staged membership guard: the UPDATE and DELETE `USING` predicates now allow admins to manage teacher rows only; existing admin rows can be modified or deleted only by an owner. The previous draft already blocked owner-row modification and restricted admin promotion, but its broader row predicate would have allowed an admin to demote/delete another admin. This correction remains staged and requires disposable-project owner/admin API tests before production use.
+
+
+### Latest static validation — 17 December 2026
+
+After the membership-policy scope refinement and full rebuild of the logo-storage migration, GitHub Actions run [#20](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071127976) completed successfully. It passed inline JavaScript syntax, PostgreSQL grammar parsing for migrations 0003–0006, and static guardrails including owner-only admin-row changes and exactly four logo filename-policy matches. This does not execute migrations or prove runtime RLS/storage behavior. The connected production database remains unchanged by these staged migrations.
