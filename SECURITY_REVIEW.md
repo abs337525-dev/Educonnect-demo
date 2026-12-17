@@ -97,3 +97,12 @@ A proposed migration, `0004_cross_institute_composite_foreign_keys.sql`, adds co
 
 This hardening complements, but does not replace, RLS. Authenticated cross-tenant tests remain a release blocker.
 
+
+
+## Proposed institute white-label logo storage
+
+The draft application now provides a logo file upload (PNG/JPG/WebP, maximum 2 MiB) and a per-institute primary brand colour stored in the existing `institutes.logo_url` and `institutes.theme` fields. The workspace activation code applies the active institute's colour and logo.
+
+A new proposed migration, `0005_institute_logo_storage.sql`, creates a public-read `institute-logos` bucket and restricts insert/update/delete operations to authenticated owner/admin members of the institute identified by the first object-path segment. The expected object path is `<institute-uuid>/logo.(png|jpg|webp)`. Public read is intentional because institute logos are public-facing brand assets; course content remains in its separate private bucket.
+
+**Status: staged only.** The UI and storage migration are in the draft PR; the migration has not been applied to the connected Supabase project. Test on a disposable project, including cross-institute upload attempts and teacher-role denial, before production use. The browser-side 2 MiB/MIME checks are usability checks; bucket limits and storage policies are the enforcement boundary.
