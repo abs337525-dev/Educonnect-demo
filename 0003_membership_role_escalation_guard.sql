@@ -46,3 +46,26 @@ with check (
     and private.has_institute_role(institute_id, array['owner'])
   )
 );
+
+drop policy if exists "owners admins delete memberships" on public.institute_memberships;
+
+create policy "owners admins delete memberships"
+on public.institute_memberships
+for delete
+to authenticated
+using (
+  private.has_institute_role(institute_id, array['owner','admin'])
+  and (
+    role <> 'owner'
+    or (
+      private.has_institute_role(institute_id, array['owner'])
+      and exists (
+        select 1
+        from public.institute_memberships other_owner
+        where other_owner.institute_id = institute_memberships.institute_id
+          and other_owner.role = 'owner'
+          and other_owner.user_id <> institute_memberships.user_id
+      )
+    )
+  )
+);
