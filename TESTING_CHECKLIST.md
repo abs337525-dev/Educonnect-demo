@@ -349,3 +349,11 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] If lesson-row insertion fails after a successful file upload, frontend attempts to remove the uploaded object.
 - [x] Added CI source guardrails for these course-file handling expectations.
 - [ ] Client-side MIME checks are not authoritative. Verify bucket MIME/size enforcement, signed URL expiry, cross-institute access denial and orphan-file cleanup with real authenticated tests on a disposable project.
+
+### Latest PR-head check — 17 December 2026
+
+- [x] Draft PR head `5ea6495fcf117546a1e1377e4b66eded4c6bbed6` completed GitHub Actions run #62 successfully: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50089175194.
+- [x] Run #62 passed the configured static-validation workflow.
+- [ ] This workflow does not execute the staged SQL against a database, run authenticated role/tenant-isolation tests, or perform Android/browser end-to-end testing.
+- [ ] PR #2 remains open and in draft; its changes are not deployed. Migrations 0003–0006 remain unapplied to the connected production database.
+- [ ] Next release gate: obtain a disposable test Supabase project and run the migration + fictional-account test matrix before any production change.
