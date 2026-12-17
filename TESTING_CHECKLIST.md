@@ -251,7 +251,7 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Tightened the logo path allowlist to require a structurally valid UUID (including version and variant positions), not merely 36 hexadecimal/hyphen characters.
 - [x] Added a regression case for a 36-character malformed UUID-like folder name.
 - [x] Branding form now rejects an institute name that is empty after trimming whitespace.
-- [ ] Verify the updated CI run passes before considering this patch validated.
+- [x] Latest PR-head workflow run #47 passed after the branding UUID/name validation update.
 
 
 ### Course sales readiness clarification — 17 December 2026
@@ -267,3 +267,10 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [x] Latest PR-head commit `413897863ecc1d714c7ff3f9de91d446d9e01974` passed GitHub Actions run [#46](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50085337896).
 - [x] Run #46 passed inline JavaScript syntax, extracted `safeInstituteLogo()` behavior assertions, PostgreSQL grammar parsing for migrations 0003–0006, and configured source-level guardrails.
 - [ ] Continue to treat database execution, authenticated role/tenant-isolation checks, real logo upload, and browser end-to-end testing as outstanding; run #46 does not cover those behaviors.
+
+
+### Documentation commit validation — 17 December 2026
+
+- [x] Documentation-only commit `afeec8ac357586873f29aa54bb9d5f125a7eed04` passed GitHub Actions run [#47](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50085748001).
+- [ ] Runtime validation remains outstanding: no disposable Supabase project, separate authenticated test identities, or browser end-to-end run is available in this workflow.
+- [ ] Live `institute_memberships` role-escalation policies remain unchanged until migration 0003 is tested and deliberately applied. Do not onboard real institutes or real student data before this is resolved.
