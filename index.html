@@ -21,7 +21,7 @@ const $=id=>document.getElementById(id),today=()=>{const d=new Date();return d.g
 function msg(id,t){$(id).textContent=t}function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){['auth','setup','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function go(id){currentPage=id;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));({home:loadHome,students:loadStudents,attendance:loadAttendance,fees:loadFees,admissions:loadAdmissions,courses:loadCourses}[id]||(()=>{}))();window.scrollTo(0,0)}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));$('attDate').addEventListener('change',loadAttendance);
 function modal(html){$('modalBody').innerHTML=html;$('modal').classList.add('open')}function closeModal(){$('modal').classList.remove('open')}
 async function signIn(){msg('authMsg','Signing in…');const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?.message||'Signed in. Loading…');if(!error)await boot()}
 async function signUp(){msg('authMsg','Creating account…');const {data,error}=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error){msg('authMsg',error.message);return}if(!data.session){msg('authMsg','Account created. Check your email to confirm, then sign in.');return}msg('authMsg','Account created.');await boot()}
