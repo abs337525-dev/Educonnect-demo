@@ -108,3 +108,14 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Change the URL to another institute's slug; verify the app falls back to the user's first authorized membership and does not grant access.
 - [ ] Confirm a user with no staff membership still sees only the Student / Parent portal.
 
+### Composite foreign-key migration validation
+
+- [ ] Apply `0004_cross_institute_composite_foreign_keys.sql` on a disposable Supabase project with representative records.
+- [ ] Confirm valid same-institute student, course, lesson, assessment, order, and portal-link relationships still insert successfully.
+- [ ] Attempt cross-institute student references in attendance, fees, results, enrollments, and portal links; each must fail at the database constraint.
+- [ ] Attempt a lesson-progress row where the lesson belongs to a different course in the same institute; it must fail.
+- [ ] Attempt cross-institute course/order references in access grants; each must fail.
+- [ ] Verify nullable `course_access_grants.order_id` remains allowed when no order is associated.
+- [ ] Confirm existing single-column foreign keys and application queries continue to work.
+- [ ] Check migration duration, locks, and rollback behavior before considering production application.
+
