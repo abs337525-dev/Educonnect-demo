@@ -1,26 +1,62 @@
-# EduConnect Supabase foundation
+# EduConnect — Supabase and deployment notes
 
-This bundle prepares a tenant-aware database foundation. It does not yet connect the existing PWA frontend to Supabase or create working login screens.
+## Current deployed project
 
-## Included
-- Institutes and unique institute slugs
-- Owner/admin/teacher memberships
-- Students, courses, attendance, assessments and results
-- PostgreSQL Row Level Security (RLS) policies scoped by institute membership
+- Supabase project: `thubidaozrfnsgzftyiu`
+- Supabase region: `eu-west-1`
+- Frontend: https://abs337525-dev.github.io/Educonnect-demo/
+- Source branch: `main`
+- The frontend initializes Supabase using the project URL and a publishable key. A service-role/secret key must never be added to browser code.
 
-## Setup
-1. Create a Supabase project through an account that meets the service's age and terms requirements; involve a parent/guardian where required.
-2. Review and run `supabase/migrations/0001_multi_institute_foundation.sql` in Supabase SQL Editor.
-3. Create/invite an owner in Supabase Authentication.
-4. Bootstrap the first institute and membership using the Auth user's UUID from a trusted admin-only SQL process.
-5. Connect the app using only the Supabase project URL and publishable/anon key in the frontend environment. Never expose the service-role key.
-6. Implement Auth, tenant routing, CRUD screens and test two separate institute accounts to verify data isolation before real data is used.
+The app has a live Supabase connection in its current code. The earlier description of the frontend as localStorage-only is outdated.
 
-## URL approach
-Until a domain is purchased, use shared-host paths such as `/i/demo-school`. True `school.educonnect.in` subdomains require an owned domain, wildcard DNS, SSL and host-based routing.
+## Implemented modules
 
-## Not production-ready
-- Existing `index.html` still stores demo data in browser localStorage.
-- No live Supabase connection, authentication UI, student/parent login, course checkout, payment gateway, file storage, notifications or certificates are implemented.
-- This schema is a foundation and needs expert security review and end-to-end tenant-isolation tests.
-- Use fictional demo data only until these steps are complete.
+- Email/password authentication
+- Institute and membership workspace
+- Students, attendance and fee records
+- Admissions and course catalogue/lessons
+- Notices, homework and timetable
+- Assessments and results
+- Institute branding
+- Student/parent/guardian portal invitations and linked-student dashboard
+- Learner course progress
+
+All current public base tables have Row Level Security enabled. The portal invitation flow uses two SECURITY DEFINER RPC functions. The functions check the signed-in user and authorization conditions, but Supabase Security Advisor currently reports two warnings because authenticated users can execute them. Review these warnings and the function bodies before production use.
+
+## Student / parent / guardian invitation flow
+
+1. An institute admin opens the student list and creates an invitation.
+2. The app generates a one-time invitation link valid for 72 hours.
+3. The student or parent/guardian signs in or creates an account.
+4. The recipient redeems the invitation and selects the relationship.
+5. The linked account can view only the student data permitted by the portal RLS policies.
+
+Do not share an invitation link publicly. Treat it as a private, single-use credential.
+
+## Android installation
+
+1. Open the live demo in Chrome on Android.
+2. Open the browser menu and select **Install app** or **Add to Home screen**.
+3. Start EduConnect from the home screen.
+
+This installs the PWA. It does not publish an APK or a Play Store listing.
+
+## Not implemented / not verified
+
+- Payment gateway, online checkout and verified payment webhooks
+- Push notifications
+- Institute-specific branded subdomains and wildcard-domain routing
+- Full browser end-to-end tests for sign-up, login, institute setup, student portal invitations and learner access
+- Cross-institute tenant-isolation tests using separate real test accounts
+- Production security review and operational monitoring
+
+The GitHub Pages workflow and static JavaScript syntax check have passed, but these are not substitutes for the tests above. Use fictional data only until testing and review are complete.
+
+## Fresh-project / migration warning
+
+`0001_multi_institute_foundation.sql` is the original schema foundation, not a complete export of the current live database. Do not assume running only that file will reproduce the current app schema. A complete, versioned migration set and a clean-project bootstrap procedure still need to be prepared and tested before creating another production Supabase project.
+
+## Multi-institute URL model
+
+The current deployment is a shared app URL. Per-institute slugs may be used in application data, but separate branded subdomains (for example, `school.example.com`) are not configured. That requires a domain, DNS, SSL and host-based routing.
