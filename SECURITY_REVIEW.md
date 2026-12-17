@@ -159,3 +159,17 @@ A second static review tightened the staged membership guard: the UPDATE and DEL
 ### Latest static validation — 17 December 2026
 
 After the membership-policy scope refinement and full rebuild of the logo-storage migration, GitHub Actions run [#20](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071127976) completed successfully. It passed inline JavaScript syntax, PostgreSQL grammar parsing for migrations 0003–0006, and static guardrails including owner-only admin-row changes and exactly four logo filename-policy matches. This does not execute migrations or prove runtime RLS/storage behavior. The connected production database remains unchanged by these staged migrations.
+
+## Follow-up RPC ACL review — 17 December 2026
+
+A fresh read-only inspection of the live function definitions and ACLs confirmed:
+- `public.create_student_portal_invite(uuid, integer)` and `public.redeem_student_portal_invite(text, text)` are `SECURITY DEFINER` with an empty `search_path`.
+- Both are executable by `authenticated`; neither is executable by `anon` or `PUBLIC`.
+- Invite creation rejects unauthenticated calls, validates the requested lifetime, loads the target student, and checks that the caller is an owner/admin of that student's institute before creating a random one-time token whose hash is stored.
+- Invite redemption rejects unauthenticated calls, validates token length and relationship, requires an unredeemed unexpired token, locks the invite row, creates the portal link, and marks the invite redeemed.
+
+The Security Advisor warnings for these two functions are therefore expected from their authenticated EXECUTE grants; the grants are required by the current browser invite workflow. This source/metadata review is not a substitute for testing with separate owner, admin, student, parent, and unrelated accounts. Keep the warnings documented rather than blindly revoking EXECUTE and breaking the invite flow.
+
+A fresh Security Advisor check still reports leaked-password protection disabled. No Auth setting was changed. The live membership role-escalation policies also remain unchanged until migration 0003 is tested and separately approved.
+
+Latest GitHub Actions static-validation run [#21](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50071215934) passed inline JavaScript syntax, PostgreSQL grammar parsing for staged migrations 0003–0006, and static guardrail checks. It does not execute the migrations or prove runtime authorization behavior.
