@@ -81,3 +81,11 @@ A proposed migration, `0003_membership_role_escalation_guard.sql`, is staged in 
 
 The migration has not been applied to Supabase and has not been executed against a test database. Review the intended role model and test with separate owner/admin accounts before applying. The database policy semantics were reviewed statically; no live exploit test was performed.
 
+## Cross-institute relationship integrity review
+
+A read-only foreign-key inventory found that several child-to-parent relationships are enforced by single-column IDs rather than composite `(institute_id, parent_id)` foreign keys. Examples include attendance/student, fee_records/student, assessment_results/student and assessment, course_enrollments/course and student, course_lessons/course, course_orders/course, and student_portal_links/student. Existing RLS write policies were observed to add institute-match checks for several of these paths (including attendance, fees, results, enrollments, lessons, and course progress), but not every relationship has been exercised through authenticated API tests.
+
+**Recommendation:** add composite unique keys and composite foreign keys for institute-scoped relationships in a separately reviewed migration. This provides database-level protection even if a future RLS policy is weakened. Do not apply an automated migration until the intended constraints and delete behavior have been tested on a disposable database.
+
+The current frontend also routes a signed-in account with more than one institute membership to a setup message rather than offering a workspace selector. Multi-institute workspace switching remains unfinished.
+
