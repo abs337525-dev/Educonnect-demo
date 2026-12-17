@@ -106,3 +106,10 @@ The draft application now provides a logo file upload (PNG/JPG/WebP, maximum 2 M
 A new proposed migration, `0005_institute_logo_storage.sql`, creates a public-read `institute-logos` bucket and restricts insert/update/delete operations to authenticated owner/admin members of the institute identified by the first object-path segment. The expected object path is `<institute-uuid>/logo.(png|jpg|webp)`. Public read is intentional because institute logos are public-facing brand assets; course content remains in its separate private bucket.
 
 **Status: staged only.** The UI and storage migration are in the draft PR; the migration has not been applied to the connected Supabase project. Test on a disposable project, including cross-institute upload attempts and teacher-role denial, before production use. The browser-side 2 MiB/MIME checks are usability checks; bucket limits and storage policies are the enforcement boundary.
+
+
+## Expanded static validation — 17 December 2026
+
+The GitHub Actions static-validation workflow was expanded to check for the staged logo storage bucket restrictions, exact logo filename allowlist, owner/admin-only storage writes, portal branding RPC authenticated-link check, anon execution revocation, portal brand-colour frontend field, composite-FK validation statements, and preservation of the nullable order-link delete behavior. The inline JavaScript syntax check also ran.
+
+Latest run: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50063443302 — completed successfully. These are source-level string/structure guardrails only; they do not execute SQL or replace authenticated API, storage, or browser tests.
