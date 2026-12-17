@@ -75,10 +75,9 @@ The live `institute_memberships` policies were inspected. The current INSERT pol
 **Status: confirmed policy-design risk; not yet changed in the live database.**
 
 A proposed migration, `0003_membership_role_escalation_guard.sql`, is staged in this draft PR. It changes the intended model to:
-- Admins may add or update teacher memberships only.
+- Admins may add, update, or delete teacher memberships only.
 - Only owners may grant owner/admin roles.
-- Admins cannot modify or delete owner membership rows.
-- An owner row cannot be deleted unless another owner remains.
+- Existing owner membership rows cannot be updated or deleted by these policies. A future ownership-transfer workflow should use a dedicated, tested RPC.
 
-This migration has not been applied to Supabase and has not been executed against a test database. Review the intended role model and test with separate owner/admin accounts before applying. The database policy semantics were reviewed statically; no live exploit test was performed.
+The migration has not been applied to Supabase and has not been executed against a test database. Review the intended role model and test with separate owner/admin accounts before applying. The database policy semantics were reviewed statically; no live exploit test was performed.
 
