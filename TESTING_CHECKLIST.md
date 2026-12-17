@@ -309,3 +309,12 @@ The logo upload UI and per-institute primary colour are staged in the draft PR. 
 - [ ] The CI guard checks expected source expressions only; it is not a complete XSS audit and does not test browser DOM behavior.
 - [ ] Continue reviewing all dynamic HTML interpolation and replace inline event-handler interpolation with event listeners/data attributes where practical.
 - [ ] Complete browser-based portal tests using fictional student, parent and guardian accounts before release.
+
+
+### Institute dashboard HTML-rendering review — 17 December 2026
+
+- [x] Reviewed remaining dashboard `innerHTML` render paths for notices, student lists, attendance, fee records, admission enquiries, course lists and course lesson management.
+- [x] Confirmed reviewed database-derived display strings in those paths use the shared `esc()` helper before HTML interpolation. UUID values used in inline handlers are database UUID-typed identifiers; replacing inline handlers with event listeners remains a hardening opportunity.
+- [x] Added CI source guardrails for representative escaped notice, student, guardian contact, attendance, fee, admission, course and lesson fields.
+- [ ] The source guard checks expected escaping expressions, not every possible HTML sink or runtime DOM behavior; a full XSS audit and browser tests remain outstanding.
+- [ ] Continue migrating inline `onclick` handlers to event listeners/data attributes and run browser-based functional tests before release.
