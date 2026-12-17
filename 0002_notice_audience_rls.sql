@@ -1,5 +1,5 @@
 -- EduConnect: scope published notices to the linked account relationship.
--- Review before applying to the live Supabase project.
+-- Applied to the connected Supabase project on 17 Dec 2026; see SECURITY_REVIEW.md.
 -- The existing broad portal SELECT policy MUST be dropped because permissive
 -- PostgreSQL policies are OR-combined. Leaving it in place would bypass this rule.
 -- Supported audience values are constrained to: all, students, parents, teachers.
