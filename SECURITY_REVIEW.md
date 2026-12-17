@@ -29,7 +29,7 @@ The database constraint permits exactly `all`, `students`, `parents`, and `teach
 
 ## Remaining warnings and limitations
 
-- Supabase Security Advisor reports two WARN findings because authenticated users can execute the two SECURITY DEFINER invite RPCs. This is intentional for the invite flow; the functions have authentication/authorization checks and a hardened empty search path, but the warnings remain and should be tracked.
+- Supabase Security Advisor currently reports three WARN findings: two because authenticated users can execute the SECURITY DEFINER invite RPCs, and one because leaked-password protection is disabled. The RPC warnings are intentional for the invite flow; the functions have authentication/authorization checks and a hardened empty search path, but the warnings remain and should be tracked. Enable leaked-password protection in Supabase Auth password/security settings before production use.
 - No real browser-based E2E tests were run.
 - No two-tenant adversarial test was run using separate authenticated accounts.
 - No live test verified student, parent, and guardian data visibility.
