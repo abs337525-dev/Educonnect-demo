@@ -124,6 +124,20 @@ jobs:
           fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
           if "function esc(v)" not in frontend:
               raise SystemExit("Frontend HTML escaping helper is missing.")
+          portal_escaped = (
+              "esc(token)",
+              "esc(x.students.full_name)",
+              "esc(student.full_name)",
+              "esc(brand?.name||'Institute Portal')",
+              "esc(portalLogo)",
+              "esc(x.note||'Fee record')",
+              "esc(x.assessments?.title||'Assessment')",
+              "esc(x.marks)",
+              "esc(x.assessments?.max_marks??'—')",
+          )
+          missing_portal_escapes = [item for item in portal_escaped if item not in frontend]
+          if missing_portal_escapes:
+              raise SystemExit("Portal rendering is missing expected HTML escaping: " + ", ".join(missing_portal_escapes))
           if "function safeInstituteLogo(v)" not in frontend or "const instituteLogo=safeInstituteLogo(inst.logo_url)" not in frontend or "portalLogo=safeInstituteLogo(brand?.logo_url)" not in frontend:
               raise SystemExit("Institute logos must be restricted to the trusted project storage bucket in workspace and portal views.")
           if "memberships.find(m=>m.institute_id===requested||m.institutes.slug===requested)" not in frontend:
