@@ -139,3 +139,8 @@ No Supabase development branches currently exist. Supabase documentation describ
 A source review found that the staged `0005_institute_logo_storage.sql` had malformed fragments around the UUID-folder cast and duplicated policy text. The draft migration was replaced with a clean four-policy definition (public read; authenticated owner/admin insert, update, delete), exact one-folder path restriction, filename allowlist, and CASE-guarded UUID conversion. This is a source repair only; it has not been applied to the live database.
 
 The GitHub Actions workflow now installs the PostgreSQL parser `pglast` and parses migrations 0003–0006, in addition to the inline JavaScript syntax check and static guardrail checks. A passing parser confirms SQL grammar only; it does not execute DDL, validate Supabase-specific policy behavior, or prove authorization correctness. Wait for the workflow result before treating this repair as statically validated.
+
+
+### Parser and static guardrail result — latest
+
+The repaired staged migrations 0003–0006 all passed PostgreSQL grammar parsing in GitHub Actions. The logo-storage regression checks also passed after correcting the filename-pattern assertion. Latest successful run: https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50070094195. This remains static validation only; no SQL was executed against the live project or a disposable database.
