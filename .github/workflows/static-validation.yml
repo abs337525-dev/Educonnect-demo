@@ -1,0 +1,266 @@
+name: EduConnect static validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = []
+                  self.capture = False
+                  self.external = False
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.capture = True
+                      self.external = bool(attrs.get("src"))
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.capture and not self.external:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.capture:
+                      if not self.external:
+                          self.inline.append("".join(self.current))
+                      self.capture = False
+                      self.external = False
+                      self.current = []
+
+          parser = ScriptExtractor()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          scripts = [s for s in parser.inline if s.strip()]
+          if not scripts:
+              raise SystemExit("No inline JavaScript found in index.html")
+          Path("/tmp/educonnect-inline.js").write_text(
+              "\n;\n".join(scripts), encoding="utf-8"
+          )
+          print(f"Extracted {len(scripts)} inline script block(s).")
+          PY
+          node --check /tmp/educonnect-inline.js
+
+      - name: Test trusted institute logo URL allowlist
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          frontend = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r"function safeInstituteLogo\(v\)\{try\{.*?\}catch\{return ''\}\}", frontend)
+          if not match:
+              raise SystemExit("Could not extract safeInstituteLogo() for behavior tests.")
+          source = "const SUPABASE_URL='https://thubidaozrfnsgzftyiu.supabase.co';\n" + match.group(0)
+          source += r"""
+          const assert = require('node:assert/strict');
+          const id = '123e4567-e89b-12d3-a456-426614174000';
+          const good = 'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png?v=1';
+          assert.equal(safeInstituteLogo(good), good);
+          for (const bad of [
+            'https://evil.example/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'http://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'https://user:pass@thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/other-bucket/' + id + '/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/not-a-uuid/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/------------------------------------/logo.png',
+            'https://thubidaozrfnsgzftyiu.supabase.co/storage/v1/object/public/institute-logos/' + id + '/logo.svg',
+            'not a URL'
+          ]) assert.equal(safeInstituteLogo(bad), '', 'Rejected unsafe logo URL: ' + bad);
+          console.log('Trusted logo URL allowlist behavior tests passed.');
+          """
+          Path("/tmp/test-logo-url.js").write_text(source, encoding="utf-8")
+          PY
+          node /tmp/test-logo-url.js
+
+      - name: Parse staged PostgreSQL migrations
+        run: |
+          python3 -m pip install --quiet pglast
+          python3 - <<'PY'
+          from pathlib import Path
+          from pglast import parse_sql
+
+          for filename in (
+              "0003_membership_role_escalation_guard.sql",
+              "0004_cross_institute_composite_foreign_keys.sql",
+              "0005_institute_logo_storage.sql",
+              "0006_student_portal_branding_rpc.sql",
+          ):
+              sql = Path(filename).read_text(encoding="utf-8")
+              statements = parse_sql(sql)
+              if not statements:
+                  raise SystemExit(f"No SQL statements parsed in {filename}")
+              print(f"Parsed {len(statements)} PostgreSQL statements in {filename}.")
+          PY
+
+      - name: Check security migration guardrails
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          membership = Path("0003_membership_role_escalation_guard.sql").read_text()
+          storage = Path("0005_institute_logo_storage.sql").read_text()
+          portal = Path("0006_student_portal_branding_rpc.sql").read_text()
+          frontend = Path("index.html").read_text()
+          fk = Path("0004_cross_institute_composite_foreign_keys.sql").read_text()
+          import re
+          policy_blocks = {}
+          for action in ("insert", "update", "delete"):
+              match = re.search(
+                  rf'create policy "owners admins {action} memberships".*?;',
+                  membership,
+                  flags=re.IGNORECASE | re.DOTALL,
+              )
+              if not match:
+                  raise SystemExit(f"Missing membership {action.upper()} policy.")
+              policy_blocks[action] = re.sub(r"\s+", " ", match.group(0).lower())
+
+          insert_policy = policy_blocks["insert"]
+          if "role = 'teacher'" not in insert_policy or "role in ('owner','admin')" not in insert_policy:
+              raise SystemExit("INSERT must allow teacher assignments and reserve elevated roles for owners.")
+          if insert_policy.count("private.has_institute_role(institute_id, array['owner'])") != 1:
+              raise SystemExit("INSERT elevated-role branch must require an owner.")
+
+          update_policy = policy_blocks["update"]
+          if "using" not in update_policy or "with check" not in update_policy:
+              raise SystemExit("UPDATE must constrain both existing and resulting membership rows.")
+          if update_policy.count("role = 'admin'") != 1 or update_policy.count("private.has_institute_role(institute_id, array['owner'])") != 2:
+              raise SystemExit("UPDATE must allow admin-row changes only by owners.")
+          if "role = 'owner'" in update_policy:
+              raise SystemExit("UPDATE must not permit changing existing owner rows.")
+
+          delete_policy = policy_blocks["delete"]
+          if "role = 'teacher'" not in delete_policy or "role = 'admin'" not in delete_policy or "role = 'owner'" in delete_policy:
+              raise SystemExit("DELETE must exclude owner rows and restrict admin-row deletion.")
+          if delete_policy.count("private.has_institute_role(institute_id, array['owner'])") != 1:
+              raise SystemExit("DELETE of admin rows must require an owner.")
+          if "function esc(v)" not in frontend:
+              raise SystemExit("Frontend HTML escaping helper is missing.")
+          course_file_guardrails = {
+              "private course content upload bucket": "db.storage.from('course-content').upload(",
+              "course upload institute/course folder path": "const path=inst.id+'/'+id+'/'+Date.now()+'-'+safeName",
+              "course upload MIME allowlist": "['video/mp4','application/pdf','image/jpeg','image/png','image/webp']",
+              "course upload 100 MiB client cap": "file.size>100*1024*1024",
+              "course content uses short-lived signed URL": "createSignedUrl(l.lesson_url,1800)",
+              "external content opens only HTTPS": "if(/^https:\\/\\//i.test(l.lesson_url))",
+              "uploaded object cleanup if lesson insert fails": "db.storage.from('course-content').remove([lessonUrl])",
+          }
+          missing_course_guards = [label for label, token in course_file_guardrails.items() if token not in frontend]
+          if missing_course_guards:
+              raise SystemExit("Missing course-content frontend guardrails: " + ", ".join(missing_course_guards))
+          escaped_render_values = (
+              "esc(x.title)",
+              "esc(x.body)",
+              "esc(x.full_name)",
+              "esc(x.student_code||'No ID')",
+              "esc(x.class_name||'No class')",
+              "esc(x.guardian_contact||'')",
+              "esc(s.full_name)",
+              "esc(s.class_name||'')",
+              "esc(names[x.student_id]||'Student')",
+              "esc(x.due_date||'No due date')",
+              "esc(x.note||'Fee record')",
+              "esc(x.applicant_name)",
+              "esc(x.contact_phone)",
+              "esc(x.interested_class||'')",
+              "esc(x.category)",
+              "esc(x.level)",
+              "esc(x.description||'')",
+              "esc(c.title)",
+              "esc(c.description||'')",
+              "esc(x.content_type)",
+              "esc(names[x.student_id]||'Student')",
+          )
+          missing_render_escapes = [item for item in escaped_render_values if item not in frontend]
+          if missing_render_escapes:
+              raise SystemExit("Reviewed database-derived render values are missing HTML escaping: " + ", ".join(missing_render_escapes))
+          portal_escaped = (
+              "esc(token)",
+              "esc(x.students.full_name)",
+              "esc(student.full_name)",
+              "esc(brand?.name||'Institute Portal')",
+              "esc(portalLogo)",
+              "esc(x.note||'Fee record')",
+              "esc(x.assessments?.title||'Assessment')",
+              "esc(x.marks)",
+              "esc(x.assessments?.max_marks??'—')",
+          )
+          missing_portal_escapes = [item for item in portal_escaped if item not in frontend]
+          if missing_portal_escapes:
+              raise SystemExit("Portal rendering is missing expected HTML escaping: " + ", ".join(missing_portal_escapes))
+          if "function safeInstituteLogo(v)" not in frontend or "const instituteLogo=safeInstituteLogo(inst.logo_url)" not in frontend or "portalLogo=safeInstituteLogo(brand?.logo_url)" not in frontend:
+              raise SystemExit("Institute logos must be restricted to the trusted project storage bucket in workspace and portal views.")
+          if "memberships.find(m=>m.institute_id===requested||m.institutes.slug===requested)" not in frontend:
+              raise SystemExit("Workspace deep-link must match slugs only within the authenticated membership list.")
+          if "const learnersWithActiveAccess=new Set(activeGrants.map(g=>g.user_id)).size;" not in frontend or "<span>Learners with active access</span>" not in frontend:
+              raise SystemExit("Course access count must be labelled as learners, not grants or verified payments.")
+
+          required = {
+              "admin teacher-only membership assignment": "role = 'teacher'",
+              "owner-only elevated membership assignment": "role in ('owner','admin')",
+              "logo bucket size limit": "2097152",
+              "logo storage single-folder restriction": "cardinality(storage.foldername(name)) = 1",
+              "logo UUID path cast is guarded": "case",
+              "portal RPC hardened search path": "set search_path = ''",
+              "portal RPC authenticated-only grant": "to authenticated",
+              "portal RPC revokes anon": "from anon",
+              "portal RPC checks signed-in link": "l.user_id = auth.uid()",
+              "logo write policies require owner/admin": "array['owner', 'admin']",
+              "logo filename allowlist": r"^logo\.(png|jpg|webp)$",
+              "logo public read is scoped to bucket": "bucket_id = 'institute-logos'",
+              "composite foreign keys validated": "validate constraint",
+              "optional order reference preserves institute id": "on delete set null (order_id)",
+              "frontend uses portal brand_color field": "brand.brand_color",
+          }
+          sources = {
+              "admin teacher-only membership assignment": membership,
+              "owner-only elevated membership assignment": membership,
+              "logo bucket size limit": storage,
+              "logo storage single-folder restriction": storage,
+              "logo UUID path cast is guarded": storage,
+              "portal RPC hardened search path": portal,
+              "portal RPC authenticated-only grant": portal,
+              "portal RPC revokes anon": portal,
+              "portal RPC checks signed-in link": portal,
+              "logo write policies require owner/admin": storage,
+              "logo filename allowlist": storage,
+              "logo public read is scoped to bucket": storage,
+              "composite foreign keys validated": fk,
+              "optional order reference preserves institute id": fk,
+              "frontend uses portal brand_color field": frontend,
+          }
+          if storage.count(r"^logo\.(png|jpg|webp)$") != 4:
+              raise SystemExit("Each logo policy must match the exact logo filename pattern.")
+          if membership.lower().count("role = 'admin'") != 2:
+              raise SystemExit("UPDATE and DELETE must restrict admin-row management to owners.")
+          if storage.lower().count("create policy") != 4:
+              raise SystemExit("Expected exactly four logo storage policies.")
+          if storage.lower().count("else null") != 4:
+              raise SystemExit("Each logo policy must safely guard UUID casting.")
+          if "then ((storage.foldername(name))[1])::uuid else null end)," in storage.lower():
+              raise SystemExit("Malformed UUID-cast fragment remains in logo migration.")
+          missing = [label for label, token in required.items()
+                     if token.lower() not in sources[label].lower()]
+          if missing:
+              raise SystemExit("Missing security guardrails: " + ", ".join(missing))
+          print("Required static security guardrails are present.")
+          PY
