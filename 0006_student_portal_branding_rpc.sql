@@ -5,14 +5,14 @@ create or replace function public.get_linked_student_branding(p_student_id uuid)
 returns table (
   name text,
   logo_url text,
-  primary text
+  brand_color text
 )
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select i.name, i.logo_url, i.theme ->> 'primary' as primary
+  select i.name, i.logo_url, i.theme ->> 'primary' as brand_color
   from public.students s
   join public.institutes i on i.id = s.institute_id
   where s.id = p_student_id
