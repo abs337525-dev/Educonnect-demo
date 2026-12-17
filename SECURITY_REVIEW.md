@@ -190,3 +190,13 @@ A source review of the draft course workflow confirmed that course prices are ca
 Before online sales are enabled, implement server-side provider checkout creation, verify signed webhooks on a trusted server, enforce idempotent order fulfillment, and test failed/cancelled payments, refunds, replayed events, and cross-institute order isolation. Do not grant paid access based solely on a browser redirect or client-submitted payment status.
 
 Static validation run #43 completed successfully for commit `5211c26`. Subsequent changes to the learner-count label and its workflow guard are newer than that run and require their own CI result. No live database changes or payment-provider connections were made.
+
+## Course-content static checks — 17 December 2026
+
+The latest draft commit adds CI source guardrails for the private course-content upload path, including the expected bucket, institute/course folder structure, MIME allowlist, 100 MiB client-side size cap, 30-minute signed-URL request, HTTPS-only external links, and cleanup attempt if lesson metadata insertion fails.
+
+GitHub Actions run [#61](https://github.com/abs337525-dev/Educonnect-demo/actions/runs/50088969883) completed successfully on commit `297d5d2a0bb55c1fb4852cdfee945608b5aa6505`. The run passed inline JavaScript syntax, trusted institute-logo URL behavior tests, PostgreSQL grammar parsing for staged migrations 0003–0006, and static security/source guardrails.
+
+These course-content checks inspect source text; they do not upload files, exercise Supabase Storage RLS, test signed URLs with real learner accounts, or verify cleanup behavior against a running backend. The 100 MiB browser check is a usability guard; the private bucket's server-side 100 MiB limit and MIME allowlist remain the enforcement boundary. Continue to require disposable-project tests for staff upload, cross-institute denial, learner access, expired/revoked grant denial, and unauthorized upload/delete attempts.
+
+No production database changes, test accounts, payment connections, or deployments were made by this validation run.
