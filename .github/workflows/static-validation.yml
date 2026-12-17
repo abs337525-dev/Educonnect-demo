@@ -54,7 +54,7 @@ jobs:
           if not scripts:
               raise SystemExit("No inline JavaScript found in index.html")
           Path("/tmp/educonnect-inline.js").write_text(
-              "\\n;\\n".join(scripts), encoding="utf-8"
+              "\n;\n".join(scripts), encoding="utf-8"
           )
           print(f"Extracted {len(scripts)} inline script block(s).")
           PY
