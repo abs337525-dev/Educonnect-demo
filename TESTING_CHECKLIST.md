@@ -136,3 +136,13 @@ The proposed membership guard migration is staged but not applied. Run these tes
 - [ ] Confirm branding updates do not alter student, parent, or guardian data permissions.
 
 The logo upload UI and per-institute primary colour are staged in the draft PR. The dedicated public logo bucket and owner/admin-only write policies are proposed in migration `0005_institute_logo_storage.sql`; this migration has not been applied to the connected project.
+
+
+### Student and parent portal institute branding
+
+- [ ] Apply `0006_student_portal_branding_rpc.sql` on a disposable Supabase project.
+- [ ] Link a student account and a parent/guardian account; open the linked student's dashboard and verify institute name, logo, and primary brand colour appear.
+- [ ] Link a second student from a different institute and verify its own branding appears after switching student dashboards.
+- [ ] Call the branding RPC for an unlinked student ID and verify it returns no rows.
+- [ ] Verify anon cannot execute the RPC and authenticated users cannot retrieve branding for unrelated students.
+- [ ] Verify a linked account still cannot read institute membership or other institute administration records.
