@@ -1,17 +1,26 @@
-# EduConnect PWA prototype
+# EduConnect
 
-A mobile-first, installable Progressive Web App prototype for a school/coaching institute.
+EduConnect is a mobile-first institute-management web app backed by Supabase. The current repository contains a single-page frontend prototype with Supabase Auth and institute-scoped data flows.
 
-## Included
-- Dashboard and sample institute stats
-- Student list with add/remove (stored in browser localStorage)
-- Attendance marking (stored in browser localStorage)
-- Demo fee ledger (no real payments)
-- Planned module previews: tests/results, homework, notices, timetable, admissions, reports
-- Web app manifest and service worker for install/offline shell
+## Current capabilities in the frontend
+- Email sign-up and sign-in
+- Institute workspace setup and branding
+- Student records and attendance
+- Fee records and admissions
+- Courses and course lessons
+- Notices, homework and timetable
+- Assessments and results
+- Student/parent invitation and portal entry flow
 
-## Run
-Serve this folder over HTTPS or localhost. Open the URL in Chrome on Android, then use the browser menu > Install app / Add to Home screen.
+## Important limitations
+- The frontend currently uses a shared staff interface; distinct platform-owner, institute-admin and teacher dashboards are not complete.
+- Student/parent workflows need end-to-end verification.
+- Payment/order database foundations exist, but production gateway/webhook readiness has not been verified.
+- Do not enter real student or payment data until authorization and tenant-isolation tests pass.
+- The root SQL file is an early foundation snapshot, not the complete current schema. The connected Supabase project has a later migration history. Reconcile migrations before using SQL snapshots to recreate a database.
 
-## Important
-This is a frontend demo. It has no server, real authentication, cloud sync, access control, or secure student-data storage. Do not enter real student or payment information. Build a secure backend and proper authorization before production use.
+## Development
+The frontend is a static HTML/PWA application. It can be served from a static host. The Supabase project URL and publishable key are configured in the client; never place a service-role or secret key in browser code.
+
+## Verified audit
+See [docs/IMPLEMENTATION_AUDIT.md](docs/IMPLEMENTATION_AUDIT.md) for the verified state, security warnings, and remaining implementation sequence.
